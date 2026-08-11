@@ -30,6 +30,30 @@ enum Schluessel {
     /// Wann das Getränk zuletzt von Hand gewählt wurde. Siehe
     /// Kronenwahl.getraenkGedaechtnis.
     static let typZeit           = "typZeit"
+
+    /// Alles, was die App sich merkt – für den Werksreset.
+    ///
+    /// Muss mitwachsen, wenn oben etwas dazukommt. Sonst überlebt eine
+    /// Einstellung das Löschen und die App startet mit halb gesetzten Werten.
+    static let alle = [
+        einheit, letzterTyp, presets, vorschlaegeAn,
+        erinnerungenAn, erinnerungVon, erinnerungBis, erinnerungStaerke,
+        healthAn, setupErledigt,
+        liveAktivitaetAn, liveStartWeit, liveStartFast,
+        schutzQuittiert, letzteSerie,
+        kroneMenge, kroneZeit, typZeit
+    ]
+
+    /// Setzt die App auf den Zustand direkt nach der Installation.
+    ///
+    /// Entfernt statt auf Standardwerte zu setzen: Ein entfernter Schlüssel
+    /// liefert überall wieder den Vorgabewert, der in der jeweiligen Ansicht
+    /// steht – so bleibt es an einer Stelle definiert.
+    static func zuruecksetzen() {
+        for schluessel in alle {
+            UserDefaults.standard.removeObject(forKey: schluessel)
+        }
+    }
 }
 
 /// Regeln für das Mengen-Rad auf der Uhr.
@@ -80,6 +104,11 @@ enum Kronenwahl {
 
     /// Über wie viele Tage zurück geschaut wird.
     static let historieTage = 3
+
+    /// Wirft die Historie weg – gehört zum Werksreset.
+    static func historieLeeren() {
+        Datenspeicher.gemeinsameEinstellungen.removeObject(forKey: historieSchluessel)
+    }
 
     /// Hält eine über das Rad eingetragene Menge fest.
     static func merken(_ ml: Int) {

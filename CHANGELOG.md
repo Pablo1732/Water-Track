@@ -4,9 +4,13 @@ Nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [1.0.1] – 2026-08-12
 
+### Geändert
+
+- **„Alle Daten löschen" setzt die App jetzt vollständig zurück**: Einträge, Tagesziel, sämtliche Einstellungen, geplante Erinnerungen und der Abend-Hinweis. Danach beginnt die App wieder mit der Einrichtung. Vorher blieben Einstellungen und Ziel stehen.
+
 ### Behoben
 
-- Nach „Alle Daten löschen" erschien der Bildschirm „Deine Serie ist gerissen". Die Serie stand danach zwar auf null, war aber nicht gerissen, sondern absichtlich weggeräumt. Der gemerkte Serienstand und der quittierte Schutz-Hinweis werden jetzt mit zurückgesetzt.
+- Nach „Alle Daten löschen" erschien der Bildschirm „Deine Serie ist gerissen". Die Serie stand danach zwar auf null, war aber nicht gerissen, sondern absichtlich weggeräumt. Zurückgesetzt wird jetzt vor dem Löschen – sonst meldet die Datenbank die Änderung an die Ansicht, bevor der gemerkte Serienstand weg ist, und der Hinweis kommt trotzdem.
 
 ## [1.0.0] – 2026-08-12
 

@@ -474,9 +474,6 @@ struct DatenEinstellungen: View {
     @State private var zeigeTestWarnung = false
     @State private var meldung: String?
 
-    /// Muss beim Löschen mit zurückgesetzt werden, siehe `allesLoeschen`.
-    @AppStorage(Schluessel.letzteSerie)     private var letzteSerie = 0
-    @AppStorage(Schluessel.schutzQuittiert) private var schutzQuittiert = 0.0
 
     var body: some View {
         List {
@@ -510,6 +507,8 @@ struct DatenEinstellungen: View {
                 Button("Alle Daten löschen", role: .destructive) {
                     zeigeLoeschWarnung = true
                 }
+            } footer: {
+                Text("Setzt die App vollständig zurück – Einträge, Ziel und Einstellungen. Danach beginnt sie wieder mit der Einrichtung.")
             }
 
             // Nur in der Entwicklerfassung. In der veröffentlichten App hat
@@ -543,9 +542,9 @@ struct DatenEinstellungen: View {
         #endif
         .alert("Wirklich alles löschen?", isPresented: $zeigeLoeschWarnung) {
             Button("Abbrechen", role: .cancel) { }
-            Button("Löschen", role: .destructive) { allesLoeschen() }
+            Button("Alles löschen", role: .destructive) { allesLoeschen() }
         } message: {
-            Text("Alle \(alleEintraege.count) Einträge werden entfernt. Das lässt sich nicht rückgängig machen.")
+            Text("Alle \(alleEintraege.count) Einträge, dein Tagesziel und sämtliche Einstellungen werden entfernt. Die App startet danach wieder mit der Einrichtung.\n\nDas lässt sich nicht rückgängig machen. Bereits nach Health geschriebene Einträge bleiben dort stehen.")
         }
         .hinweis($meldung)
         .fileExporter(
@@ -608,6 +607,22 @@ struct DatenEinstellungen: View {
         // denn dabei wird nur ergänzt und nie blind entfernt.
         Uhrensync.shared.loeschungSenden(alleEintraege)
 
+        // **Vor** dem Löschen zurücksetzen, nicht danach.
+        //
+        // Sobald die Einträge verschwinden, meldet SwiftData das an die
+        // Ansichten, und die prüfen dabei, ob eine Serie gerissen ist.
+        // Stünde der gemerkte Serienstand da noch, käme genau in diesem
+        // Moment der Bildschirm „Deine Serie ist gerissen" – obwohl man
+        // gerade selbst aufgeräumt hat.
+        //
+        // Zurück auf den Zustand direkt nach der Installation, auch die
+        // Einrichtung. Bliebe etwas stehen, wäre es kein Aufräumen, sondern
+        // ein halber Zustand: Vorschläge aus gelöschten Einträgen, ein Ziel
+        // ohne Grundlage.
+        Schluessel.zuruecksetzen()
+        Kronenwahl.historieLeeren()
+        Datenspeicher.serieMerken(0)
+
         for eintrag in alleEintraege {
             context.delete(eintrag)
         }
@@ -619,14 +634,10 @@ struct DatenEinstellungen: View {
 
         try? context.save()
 
-        // Die Serie ist jetzt null – aber nicht gerissen, sondern absichtlich
-        // weggeräumt. Ohne dieses Zurücksetzen käme beim nächsten Blick der
-        // Bildschirm „Deine Serie ist gerissen", obwohl man selbst gerade
-        // aufgeräumt hat. Dasselbe gilt für den quittierten Schutz-Hinweis:
-        // Er bezieht sich auf einen Tag, den es nicht mehr gibt.
-        letzteSerie = 0
-        schutzQuittiert = 0
-        Datenspeicher.serieMerken(0)
+        // Geplante Mitteilungen beziehen sich auf ein Ziel, das es nicht mehr
+        // gibt, und der Abend-Hinweis auf einen Tag ohne Daten.
+        Erinnerungen.alleLoeschen()
+        Task { await LiveAktivitaet.beenden() }
 
         Datenspeicher.widgetAktualisieren()
         Uhrensync.shared.standMelden()
