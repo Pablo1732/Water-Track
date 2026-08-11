@@ -1,0 +1,39 @@
+# Änderungen
+
+Nach [Semantic Versioning](https://semver.org/lang/de/).
+
+## [1.0.0] – 2026-08-12
+
+Erste Fassung.
+
+### iPhone
+
+- Tagesziel aus Gewicht, Bewegung und Klima; Verlauf bleibt erhalten, damit vergangene Tage an ihrem damaligen Ziel gemessen werden
+- Ring mit Tagesfortschritt, seitlich durch die Vergangenheit blätterbar; Tipp zeigt kurz die Restmenge
+- Schnellmengen und freie Eingabe, Vorschläge aus den eigenen Gewohnheiten
+- Neun Getränkearten mit unterschiedlicher Anrechnung
+- Serie mit Streak-Schutz: alle 14 perfekten Tage einer, höchstens 3 auf Vorrat
+- Hinweisbildschirme, wenn ein Schutz einspringt oder eine Serie reißt – mit Tipp zum Abgleich, falls Uhr-Einträge fehlen
+- Statistik über 7/30/90 Tage, 11 Erfolge
+- Erinnerungen, die sich am tatsächlichen Rückstand orientieren statt an festen Intervallen
+- Live Activity am Abend
+- Apple Health: schreibt Wasseraufnahme und entfernt sie beim Löschen wieder
+- Export und Import als Datei
+
+### Apple Watch
+
+- Eigene App mit Ring, Schnellmengen und Mengen-Rad an der Digital Crown
+- Getränk und Menge richten sich nach den letzten Tagen
+- Komplikation für den Smart Stack, führt direkt ins Mengen-Rad
+
+### Abgleich
+
+- iPhone und Uhr gleichen zusammenführend ab: ergänzt wird immer, entfernt nur, was ausdrücklich als gelöscht vermerkt ist
+- Jede Änderung geht sofort raus; zusätzlich hinterlegt jedes Gerät seinen vollständigen Stand, sodass ein verlorenes Paket nichts bedeutet
+- Löschungen wirken in beide Richtungen, auch verspätet
+- Tagesziele folgen dem iPhone
+
+### Datenschutz
+
+- Keine Erhebung, keine Übertragung an Dritte, kein Konto
+- Privacy-Manifest enthalten

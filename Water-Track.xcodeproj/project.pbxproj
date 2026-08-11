@@ -6,14 +6,178 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		6E4EA29A302A89B6008FC4BD /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6E4EA299302A89B6008FC4BD /* WidgetKit.framework */; };
+		6E4EA29C302A89B6008FC4BD /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6E4EA29B302A89B6008FC4BD /* SwiftUI.framework */; };
+		6E4EA2A9302A89B7008FC4BD /* Water-Track-WidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6E4EA297302A89B6008FC4BD /* Water-Track-WidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6E4EA4B9302B4583008FC4BD /* Water-Track Watch App Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 6E4EA4AF302B4583008FC4BD /* Water-Track Watch App Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6E4EA4C3302B4601008FC4BD /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6E4EA299302A89B6008FC4BD /* WidgetKit.framework */; };
+		6E4EA4C4302B4602008FC4BD /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6E4EA29B302A89B6008FC4BD /* SwiftUI.framework */; };
+		6E4EA4CF302B4602008FC4BD /* Water-Track Watch WidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6E4EA4C2302B4601008FC4BD /* Water-Track Watch WidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6E4EA2A7302A89B7008FC4BD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6E4EA23F302A7AA0008FC4BD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6E4EA296302A89B6008FC4BD;
+			remoteInfo = "Water-Track-WidgetExtension";
+		};
+		6E4EA4B7302B4583008FC4BD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6E4EA23F302A7AA0008FC4BD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6E4EA4AE302B4583008FC4BD;
+			remoteInfo = "Water-Track Watch App Watch App";
+		};
+		6E4EA4CD302B4602008FC4BD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6E4EA23F302A7AA0008FC4BD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6E4EA4C1302B4601008FC4BD;
+			remoteInfo = "Water-Track Watch WidgetExtension";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		6E4EA2AE302A89B7008FC4BD /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				6E4EA2A9302A89B7008FC4BD /* Water-Track-WidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E4EA4BA302B4583008FC4BD /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				6E4EA4B9302B4583008FC4BD /* Water-Track Watch App Watch App.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E4EA4D4302B4602008FC4BD /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				6E4EA4CF302B4602008FC4BD /* Water-Track Watch WidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		6E4EA247302A7AA0008FC4BD /* Water-Track.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Water-Track.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6E4EA297302A89B6008FC4BD /* Water-Track-WidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Water-Track-WidgetExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6E4EA299302A89B6008FC4BD /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		6E4EA29B302A89B6008FC4BD /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		6E4EA3A6302A900E008FC4BD /* Water-Track-WidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Water-Track-WidgetExtension.entitlements"; sourceTree = "<group>"; };
+		6E4EA4AF302B4583008FC4BD /* Water-Track Watch App Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Water-Track Watch App Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6E4EA4C2302B4601008FC4BD /* Water-Track Watch WidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Water-Track Watch WidgetExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6E4EA4D6302B4647008FC4BD /* Water-Track Watch WidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Water-Track Watch WidgetExtension.entitlements"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		6E4EA2AA302A89B7008FC4BD /* Exceptions for "Water-Track-Widget" folder in "Water-Track-WidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 6E4EA296302A89B6008FC4BD /* Water-Track-WidgetExtension */;
+		};
+		6E4EA2B0302A89B7008FC4BD /* Exceptions for "Water-Track" folder in "Water-Track-WidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Logik/Datenspeicher.swift,
+				Logik/Statistik.swift,
+				Logik/StreakStand.swift,
+				Logik/Zielplan.swift,
+				Modelle/Eintrag.swift,
+				Modelle/Getraenk.swift,
+				Modelle/TrinkAktivitaet.swift,
+				Modelle/Zielwert.swift,
+			);
+			target = 6E4EA296302A89B6008FC4BD /* Water-Track-WidgetExtension */;
+		};
+		6E4EA4D0302B4602008FC4BD /* Exceptions for "Water-Track Watch Widget" folder in "Water-Track Watch WidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 6E4EA4C1302B4601008FC4BD /* Water-Track Watch WidgetExtension */;
+		};
+		6E4EA4E0302B4700008FC4BD /* Exceptions for "Water-Track" folder in "Water-Track Watch App Watch App" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Logik/Datenspeicher.swift,
+				Logik/Mengenvorschlaege.swift,
+				Logik/Statistik.swift,
+				Logik/StreakStand.swift,
+				Logik/Uhrensync.swift,
+				Logik/Zielplan.swift,
+				Modelle/Einstellungen.swift,
+				Modelle/Eintrag.swift,
+				Modelle/Getraenk.swift,
+				Modelle/Zielwert.swift,
+			);
+			target = 6E4EA4AE302B4583008FC4BD /* Water-Track Watch App Watch App */;
+		};
+		6E4EA4E1302B4700008FC4BD /* Exceptions for "Water-Track" folder in "Water-Track Watch WidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Logik/Datenspeicher.swift,
+				Logik/Statistik.swift,
+				Logik/StreakStand.swift,
+				Logik/Zielplan.swift,
+				Modelle/Einstellungen.swift,
+				Modelle/Eintrag.swift,
+				Modelle/Getraenk.swift,
+				Modelle/Zielwert.swift,
+			);
+			target = 6E4EA4C1302B4601008FC4BD /* Water-Track Watch WidgetExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		6E4EA249302A7AA0008FC4BD /* Water-Track */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				6E4EA2B0302A89B7008FC4BD /* Exceptions for "Water-Track" folder in "Water-Track-WidgetExtension" target */,
+				6E4EA4E0302B4700008FC4BD /* Exceptions for "Water-Track" folder in "Water-Track Watch App Watch App" target */,
+				6E4EA4E1302B4700008FC4BD /* Exceptions for "Water-Track" folder in "Water-Track Watch WidgetExtension" target */,
+			);
 			path = "Water-Track";
+			sourceTree = "<group>";
+		};
+		6E4EA29D302A89B6008FC4BD /* Water-Track-Widget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				6E4EA2AA302A89B7008FC4BD /* Exceptions for "Water-Track-Widget" folder in "Water-Track-WidgetExtension" target */,
+			);
+			path = "Water-Track-Widget";
+			sourceTree = "<group>";
+		};
+		6E4EA4B0302B4583008FC4BD /* Water-Track Watch App Watch App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Water-Track Watch App Watch App";
+			sourceTree = "<group>";
+		};
+		6E4EA4C5302B4602008FC4BD /* Water-Track Watch Widget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				6E4EA4D0302B4602008FC4BD /* Exceptions for "Water-Track Watch Widget" folder in "Water-Track Watch WidgetExtension" target */,
+			);
+			path = "Water-Track Watch Widget";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -26,13 +190,44 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6E4EA294302A89B6008FC4BD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6E4EA29C302A89B6008FC4BD /* SwiftUI.framework in Frameworks */,
+				6E4EA29A302A89B6008FC4BD /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E4EA4AC302B4583008FC4BD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E4EA4BF302B4601008FC4BD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6E4EA4C4302B4602008FC4BD /* SwiftUI.framework in Frameworks */,
+				6E4EA4C3302B4601008FC4BD /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		6E4EA23E302A7AA0008FC4BD = {
 			isa = PBXGroup;
 			children = (
+				6E4EA4D6302B4647008FC4BD /* Water-Track Watch WidgetExtension.entitlements */,
+				6E4EA3A6302A900E008FC4BD /* Water-Track-WidgetExtension.entitlements */,
 				6E4EA249302A7AA0008FC4BD /* Water-Track */,
+				6E4EA29D302A89B6008FC4BD /* Water-Track-Widget */,
+				6E4EA4B0302B4583008FC4BD /* Water-Track Watch App Watch App */,
+				6E4EA4C5302B4602008FC4BD /* Water-Track Watch Widget */,
+				6E4EA298302A89B6008FC4BD /* Frameworks */,
 				6E4EA248302A7AA0008FC4BD /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,8 +236,20 @@
 			isa = PBXGroup;
 			children = (
 				6E4EA247302A7AA0008FC4BD /* Water-Track.app */,
+				6E4EA297302A89B6008FC4BD /* Water-Track-WidgetExtension.appex */,
+				6E4EA4AF302B4583008FC4BD /* Water-Track Watch App Watch App.app */,
+				6E4EA4C2302B4601008FC4BD /* Water-Track Watch WidgetExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		6E4EA298302A89B6008FC4BD /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				6E4EA299302A89B6008FC4BD /* WidgetKit.framework */,
+				6E4EA29B302A89B6008FC4BD /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -55,10 +262,14 @@
 				6E4EA243302A7AA0008FC4BD /* Sources */,
 				6E4EA244302A7AA0008FC4BD /* Frameworks */,
 				6E4EA245302A7AA0008FC4BD /* Resources */,
+				6E4EA2AE302A89B7008FC4BD /* Embed Foundation Extensions */,
+				6E4EA4BA302B4583008FC4BD /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				6E4EA2A8302A89B7008FC4BD /* PBXTargetDependency */,
+				6E4EA4B8302B4583008FC4BD /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				6E4EA249302A7AA0008FC4BD /* Water-Track */,
@@ -69,6 +280,74 @@
 			productName = "Water-Track";
 			productReference = 6E4EA247302A7AA0008FC4BD /* Water-Track.app */;
 			productType = "com.apple.product-type.application";
+		};
+		6E4EA296302A89B6008FC4BD /* Water-Track-WidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6E4EA2AB302A89B7008FC4BD /* Build configuration list for PBXNativeTarget "Water-Track-WidgetExtension" */;
+			buildPhases = (
+				6E4EA293302A89B6008FC4BD /* Sources */,
+				6E4EA294302A89B6008FC4BD /* Frameworks */,
+				6E4EA295302A89B6008FC4BD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				6E4EA29D302A89B6008FC4BD /* Water-Track-Widget */,
+			);
+			name = "Water-Track-WidgetExtension";
+			packageProductDependencies = (
+			);
+			productName = "Water-Track-WidgetExtension";
+			productReference = 6E4EA297302A89B6008FC4BD /* Water-Track-WidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		6E4EA4AE302B4583008FC4BD /* Water-Track Watch App Watch App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6E4EA4BD302B4583008FC4BD /* Build configuration list for PBXNativeTarget "Water-Track Watch App Watch App" */;
+			buildPhases = (
+				6E4EA4AB302B4583008FC4BD /* Sources */,
+				6E4EA4AC302B4583008FC4BD /* Frameworks */,
+				6E4EA4AD302B4583008FC4BD /* Resources */,
+				6E4EA4D4302B4602008FC4BD /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6E4EA4CE302B4602008FC4BD /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6E4EA4B0302B4583008FC4BD /* Water-Track Watch App Watch App */,
+			);
+			name = "Water-Track Watch App Watch App";
+			packageProductDependencies = (
+			);
+			productName = "Water-Track Watch App Watch App";
+			productReference = 6E4EA4AF302B4583008FC4BD /* Water-Track Watch App Watch App.app */;
+			productType = "com.apple.product-type.application";
+		};
+		6E4EA4C1302B4601008FC4BD /* Water-Track Watch WidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6E4EA4D1302B4602008FC4BD /* Build configuration list for PBXNativeTarget "Water-Track Watch WidgetExtension" */;
+			buildPhases = (
+				6E4EA4BE302B4601008FC4BD /* Sources */,
+				6E4EA4BF302B4601008FC4BD /* Frameworks */,
+				6E4EA4C0302B4601008FC4BD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				6E4EA4C5302B4602008FC4BD /* Water-Track Watch Widget */,
+			);
+			name = "Water-Track Watch WidgetExtension";
+			packageProductDependencies = (
+			);
+			productName = "Water-Track Watch WidgetExtension";
+			productReference = 6E4EA4C2302B4601008FC4BD /* Water-Track Watch WidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -83,12 +362,22 @@
 					6E4EA246302A7AA0008FC4BD = {
 						CreatedOnToolsVersion = 26.6;
 					};
+					6E4EA296302A89B6008FC4BD = {
+						CreatedOnToolsVersion = 26.6;
+					};
+					6E4EA4AE302B4583008FC4BD = {
+						CreatedOnToolsVersion = 26.6;
+					};
+					6E4EA4C1302B4601008FC4BD = {
+						CreatedOnToolsVersion = 26.6;
+					};
 				};
 			};
 			buildConfigurationList = 6E4EA242302A7AA0008FC4BD /* Build configuration list for PBXProject "Water-Track" */;
-			developmentRegion = en;
+			developmentRegion = de;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				de,
 				en,
 				Base,
 			);
@@ -100,12 +389,36 @@
 			projectRoot = "";
 			targets = (
 				6E4EA246302A7AA0008FC4BD /* Water-Track */,
+				6E4EA296302A89B6008FC4BD /* Water-Track-WidgetExtension */,
+				6E4EA4AE302B4583008FC4BD /* Water-Track Watch App Watch App */,
+				6E4EA4C1302B4601008FC4BD /* Water-Track Watch WidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		6E4EA245302A7AA0008FC4BD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E4EA295302A89B6008FC4BD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E4EA4AD302B4583008FC4BD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E4EA4C0302B4601008FC4BD /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +435,46 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6E4EA293302A89B6008FC4BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E4EA4AB302B4583008FC4BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E4EA4BE302B4601008FC4BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6E4EA2A8302A89B7008FC4BD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6E4EA296302A89B6008FC4BD /* Water-Track-WidgetExtension */;
+			targetProxy = 6E4EA2A7302A89B7008FC4BD /* PBXContainerItemProxy */;
+		};
+		6E4EA4B8302B4583008FC4BD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6E4EA4AE302B4583008FC4BD /* Water-Track Watch App Watch App */;
+			targetProxy = 6E4EA4B7302B4583008FC4BD /* PBXContainerItemProxy */;
+		};
+		6E4EA4CE302B4602008FC4BD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6E4EA4C1302B4601008FC4BD /* Water-Track Watch WidgetExtension */;
+			targetProxy = 6E4EA4CD302B4602008FC4BD /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		6E4EA250302A7AA1008FC4BD /* Debug */ = {
@@ -244,12 +596,17 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Water-Track/Water-Track.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 73S6L7586A;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Water-Track liest deine Wasseraufnahme aus Health, damit dein Tagesziel vollständig ist.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Water-Track trägt deine getrunkenen Mengen in Health ein.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -286,12 +643,17 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Water-Track/Water-Track.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 73S6L7586A;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Water-Track liest deine Wasseraufnahme aus Health, damit dein Tagesziel vollständig ist.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Water-Track trägt deine getrunkenen Mengen in Health ein.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -323,6 +685,215 @@
 			};
 			name = Release;
 		};
+		6E4EA2AC302A89B7008FC4BD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = "Water-Track-WidgetExtension.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 73S6L7586A;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Water-Track-Widget/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Water-Track-Widget";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Pablo. Alle Rechte vorbehalten.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "pablo1732.Water-Track.Water-Track-Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 26.5;
+			};
+			name = Debug;
+		};
+		6E4EA2AD302A89B7008FC4BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = "Water-Track-WidgetExtension.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 73S6L7586A;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Water-Track-Widget/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Water-Track-Widget";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Pablo. Alle Rechte vorbehalten.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "pablo1732.Water-Track.Water-Track-Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				VALIDATE_PRODUCT = YES;
+				XROS_DEPLOYMENT_TARGET = 26.5;
+			};
+			name = Release;
+		};
+		6E4EA4BB302B4583008FC4BD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Water-Track Watch App Watch App/Water-Track Watch App Watch App.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 73S6L7586A;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Water-Track Watch App";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "pablo1732.Water-Track";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "pablo1732.Water-Track.watchkitapp";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.5;
+			};
+			name = Debug;
+		};
+		6E4EA4BC302B4583008FC4BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Water-Track Watch App Watch App/Water-Track Watch App Watch App.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 73S6L7586A;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Water-Track Watch App";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "pablo1732.Water-Track";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "pablo1732.Water-Track.watchkitapp";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 26.5;
+			};
+			name = Release;
+		};
+		6E4EA4D2302B4602008FC4BD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = "Water-Track Watch WidgetExtension.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 73S6L7586A;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Water-Track Watch Widget/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Water-Track Watch Widget";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Pablo. Alle Rechte vorbehalten.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "pablo1732.Water-Track.watchkitapp.Water-Track-Watch-Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.5;
+			};
+			name = Debug;
+		};
+		6E4EA4D3302B4602008FC4BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = "Water-Track Watch WidgetExtension.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 73S6L7586A;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Water-Track Watch Widget/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Water-Track Watch Widget";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Pablo. Alle Rechte vorbehalten.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "pablo1732.Water-Track.watchkitapp.Water-Track-Watch-Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 26.5;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -340,6 +911,33 @@
 			buildConfigurations = (
 				6E4EA253302A7AA1008FC4BD /* Debug */,
 				6E4EA254302A7AA1008FC4BD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6E4EA2AB302A89B7008FC4BD /* Build configuration list for PBXNativeTarget "Water-Track-WidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6E4EA2AC302A89B7008FC4BD /* Debug */,
+				6E4EA2AD302A89B7008FC4BD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6E4EA4BD302B4583008FC4BD /* Build configuration list for PBXNativeTarget "Water-Track Watch App Watch App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6E4EA4BB302B4583008FC4BD /* Debug */,
+				6E4EA4BC302B4583008FC4BD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6E4EA4D1302B4602008FC4BD /* Build configuration list for PBXNativeTarget "Water-Track Watch WidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6E4EA4D2302B4602008FC4BD /* Debug */,
+				6E4EA4D3302B4602008FC4BD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

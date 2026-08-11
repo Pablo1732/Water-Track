@@ -1,0 +1,137 @@
+import Foundation
+import SwiftData
+import WidgetKit
+
+/// Regelt, *wo* die Datenbank liegt.
+///
+/// Eine App und ihr Widget sind zwei getrennte Programme mit je eigenem,
+/// abgeschottetem Ordner. Damit das Widget deine Einträge sehen kann, müssen
+/// sich beide einen Ordner teilen – das nennt Apple "App Group".
+///
+/// Klappt das nicht (weil die App Group in Xcode noch nicht eingetragen ist),
+/// fällt die App automatisch auf ihren eigenen Ordner zurück. Sie funktioniert
+/// dann ganz normal weiter, nur das Widget bleibt leer.
+enum Datenspeicher {
+
+    /// Muss in Xcode bei **beiden** Targets unter "App Groups" stehen.
+    static let appGruppe = "group.pablo1732.Water-Track"
+
+    private static let dateiname = "WaterTrack.store"
+    private static let umzugMerker = "umzugInAppGroupErledigt"
+
+    private static var gemeinsamerOrdner: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGruppe)
+    }
+
+    /// Teilen sich App und Widget gerade wirklich eine Datenbank?
+    static var gemeinsamMoeglich: Bool { gemeinsamerOrdner != nil }
+
+    /// Die Datenbank. Wird beim ersten Zugriff einmal aufgebaut.
+    static let container: ModelContainer = erzeugen()
+
+    private static func erzeugen() -> ModelContainer {
+        let schema = Schema([Eintrag.self, Zielwert.self])
+
+        if let ordner = gemeinsamerOrdner {
+            let konfiguration = ModelConfiguration(
+                schema: schema,
+                url: ordner.appending(path: dateiname)
+            )
+            if let container = try? ModelContainer(for: schema, configurations: konfiguration) {
+                umzugFallsNoetig(nach: container, schema: schema)
+                return container
+            }
+        }
+
+        if let container = try? ModelContainer(for: schema) {
+            return container
+        }
+        fatalError("Die Datenbank konnte nicht geöffnet werden.")
+    }
+
+    /// Einmaliger Umzug der alten Daten in den gemeinsamen Ordner.
+    ///
+    /// Ohne das wären nach dem Einschalten der App Group alle bisherigen
+    /// Einträge scheinbar verschwunden – sie lägen noch in der alten Datei,
+    /// die niemand mehr liest. Wir kopieren, statt zu verschieben: die alte
+    /// Datei bleibt als Sicherheitsnetz liegen.
+    private static func umzugFallsNoetig(nach ziel: ModelContainer, schema: Schema) {
+        guard !UserDefaults.standard.bool(forKey: umzugMerker) else { return }
+
+        let neuerContext = ModelContext(ziel)
+        let schonDa = (try? neuerContext.fetchCount(FetchDescriptor<Eintrag>())) ?? 0
+        guard schonDa == 0 else {
+            UserDefaults.standard.set(true, forKey: umzugMerker)
+            return
+        }
+
+        guard let alterContainer = try? ModelContainer(for: schema) else { return }
+        let alterContext = ModelContext(alterContainer)
+
+        let alteEintraege = (try? alterContext.fetch(FetchDescriptor<Eintrag>())) ?? []
+        let alteZiele = (try? alterContext.fetch(FetchDescriptor<Zielwert>())) ?? []
+
+        for eintrag in alteEintraege {
+            neuerContext.insert(Eintrag(
+                zeitpunkt: eintrag.zeitpunkt,
+                mengeML: eintrag.mengeML,
+                typ: eintrag.typ
+            ))
+        }
+        for wert in alteZiele {
+            neuerContext.insert(Zielwert(abDatum: wert.abDatum, zielML: wert.zielML))
+        }
+
+        try? neuerContext.save()
+        UserDefaults.standard.set(true, forKey: umzugMerker)
+    }
+
+    /// Sagt dem Widget, dass es sich neu zeichnen soll.
+    static func widgetAktualisieren() {
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Die gemeinsamen Einstellungen von App und Widget.
+    static var gemeinsameEinstellungen: UserDefaults {
+        UserDefaults(suiteName: appGruppe) ?? .standard
+    }
+
+    private static let uhrLiefertSchluessel = "uhrLiefertDaten"
+
+    /// Ob über den Abgleich jemals Einträge hereingekommen sind.
+    ///
+    /// Der ehrlichste Hinweis darauf, dass die Uhr wirklich benutzt wird –
+    /// ehrlicher als die Frage, ob eine gekoppelt ist. Viele tragen dort nie
+    /// etwas ein; denen muss man auch nichts über den Abgleich erzählen.
+    static var uhrLiefertDaten: Bool {
+        gemeinsameEinstellungen.bool(forKey: uhrLiefertSchluessel)
+    }
+
+    static func uhrLiefertDatenMerken() {
+        guard !uhrLiefertDaten else { return }
+        gemeinsameEinstellungen.set(true, forKey: uhrLiefertSchluessel)
+    }
+
+    private static let serieSchluessel = "gemerkteSerie"
+
+    /// Der zuletzt berechnete Serienstand.
+    ///
+    /// Die Serie ergibt sich aus der gesamten Historie – Tag für Tag, vom
+    /// ersten Eintrag bis heute. Für die App ist das kein Problem, für ein
+    /// Widget schon: Es bekommt vom System nur wenig Zeit und Speicher und
+    /// wird abgeräumt, wenn es zu lange braucht. Also rechnet die App und das
+    /// Widget liest nur nach.
+    ///
+    /// Die Zahl darf dabei ruhig einen Moment alt sein: Sie ändert sich
+    /// höchstens einmal am Tag, und jede Eintragung frischt sie ohnehin auf.
+    static var gemerkteSerie: Int {
+        gemeinsameEinstellungen.integer(forKey: serieSchluessel)
+    }
+
+    static func serieMerken(_ tage: Int) {
+        guard tage != gemerkteSerie else { return }
+        gemeinsameEinstellungen.set(tage, forKey: serieSchluessel)
+        widgetAktualisieren()
+    }
+}
+

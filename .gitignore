@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Xcode – Baureste und persönliche Einstellungen
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Werkzeuge: das übersetzte Programm, nicht die Quelle
+Werkzeuge/icongen
+Werkzeuge/*.png
