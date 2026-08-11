@@ -2,6 +2,12 @@
 
 Nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.0.1] – 2026-08-12
+
+### Behoben
+
+- Nach „Alle Daten löschen" erschien der Bildschirm „Deine Serie ist gerissen". Die Serie stand danach zwar auf null, war aber nicht gerissen, sondern absichtlich weggeräumt. Der gemerkte Serienstand und der quittierte Schutz-Hinweis werden jetzt mit zurückgesetzt.
+
 ## [1.0.0] – 2026-08-12
 
 Erste Fassung.

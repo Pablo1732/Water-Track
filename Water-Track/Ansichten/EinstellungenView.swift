@@ -474,6 +474,10 @@ struct DatenEinstellungen: View {
     @State private var zeigeTestWarnung = false
     @State private var meldung: String?
 
+    /// Muss beim Löschen mit zurückgesetzt werden, siehe `allesLoeschen`.
+    @AppStorage(Schluessel.letzteSerie)     private var letzteSerie = 0
+    @AppStorage(Schluessel.schutzQuittiert) private var schutzQuittiert = 0.0
+
     var body: some View {
         List {
             Section {
@@ -614,6 +618,16 @@ struct DatenEinstellungen: View {
         }
 
         try? context.save()
+
+        // Die Serie ist jetzt null – aber nicht gerissen, sondern absichtlich
+        // weggeräumt. Ohne dieses Zurücksetzen käme beim nächsten Blick der
+        // Bildschirm „Deine Serie ist gerissen", obwohl man selbst gerade
+        // aufgeräumt hat. Dasselbe gilt für den quittierten Schutz-Hinweis:
+        // Er bezieht sich auf einen Tag, den es nicht mehr gibt.
+        letzteSerie = 0
+        schutzQuittiert = 0
+        Datenspeicher.serieMerken(0)
+
         Datenspeicher.widgetAktualisieren()
         Uhrensync.shared.standMelden()
     }
