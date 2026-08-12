@@ -55,10 +55,45 @@ final class Uhrensync: NSObject {
         static let ziele     = "ziele"
         static let abDatum   = "abDatum"
         static let zielML    = "zielML"
+        /// Kennungen, die das iPhone gespeichert hat. Nur damit darf die Uhr
+        /// etwas vergessen – siehe `altesVergessen`.
+        static let bestaetigt = "bestaetigt"
+        /// Die fertig gerechnete Serie. Schickt nur das iPhone.
+        static let serie      = "serie"
+        static let serieTage  = "serieTage"
+        static let serieSchutz = "serieSchutz"
+        static let serieBisTag = "serieBisTag"
     }
 
-    /// Wie weit ein Stand zurückreicht.
-    private static let bestandTage = 30
+    // MARK: - Wer was vorhält
+    //
+    // Das iPhone ist das Archiv: Dort liegt jeder Eintrag, den es je gab, und
+    // nur dort wird aus der ganzen Historie gerechnet.
+    //
+    // Die Uhr ist ein Erfassungsgerät. Sie braucht heute für den Ring, sieben
+    // Tage für den Wochenschnitt, drei für das übliche Getränk – mehr nicht.
+    // Alles Ältere darf sie vergessen, **sobald das iPhone bestätigt hat, dass
+    // es den Eintrag hat**. Vorher niemals, egal wie alt.
+    //
+    // Zahlen, für die die ganze Historie nötig wäre – Serie und Schutz –,
+    // rechnet die Uhr nicht selbst, sondern bekommt sie fertig. Vorher rechnete
+    // sie aus ihrem Ausschnitt und zeigte das Ergebnis wie eine sichere Zahl an.
+
+    /// So viele Tage hält die Uhr vor, so weit schickt das iPhone Einträge.
+    static let uhrTage = 7
+
+    /// Ab diesem Alter darf die Uhr einen bestätigten Eintrag vergessen.
+    ///
+    /// Zwei Tage mehr als `uhrTage`, damit ein Eintrag nicht abwechselnd
+    /// vergessen und wieder zugestellt wird, bloß weil beide Geräte ihre
+    /// Grenze Sekunden auseinander ziehen.
+    private static let uhrVergessenTage = uhrTage + 2
+
+    /// So weit zurück bestätigt das iPhone, was es gespeichert hat.
+    ///
+    /// Großzügig gewählt: Was hier fehlt, behält die Uhr – lieber ein alter
+    /// Eintrag zu viel auf der Uhr als einer, den niemand mehr hat.
+    private static let bestaetigungTage = 60
 
     /// Wo die Grabsteine liegen, siehe unten.
     private static let grabsteinSchluessel = "geloeschteKennungen"
@@ -127,13 +162,67 @@ final class Uhrensync: NSObject {
     func standMelden() {
         guard let sitzung, sitzung.activationState == .activated else { return }
 
-        let grenze = Calendar.current.date(
-            byAdding: .day, value: -Self.bestandTage, to: Date()
-        ) ?? .distantPast
-
         let context = ModelContext(Datenspeicher.container)
-        let eintraege = ((try? context.fetch(FetchDescriptor<Eintrag>())) ?? [])
-            .filter { $0.zeitpunkt >= grenze }
+        let alle = (try? context.fetch(FetchDescriptor<Eintrag>())) ?? []
+
+        var paket: [String: Any] = [
+            Feld.geloescht: Array(grabsteine().keys).sorted()
+        ]
+
+        #if os(watchOS)
+        // Die Uhr schickt **alles**, was sie hat. Sie hält ohnehin nur wenige
+        // Tage vor – und was sie darüber hinaus noch mit sich trägt, ist genau
+        // das, was drüben noch fehlt. Ein Zeitfenster wäre hier der Fehler:
+        // Ein Eintrag von einer Wanderung vor zwei Wochen, ohne Telefon
+        // aufgenommen, fiele heraus und käme nie an.
+        paket[Feld.eintraege] = alle.map(alsDatensatz)
+        #else
+        let grenze = Calendar.current.date(
+            byAdding: .day, value: -Self.uhrTage, to: Date()
+        ) ?? .distantPast
+        paket[Feld.eintraege] = alle.filter { $0.zeitpunkt >= grenze }.map(alsDatensatz)
+
+        // Die Erlaubnis zu vergessen. Kein Quittungsverfahren, sondern eine
+        // Tatsache: "diese habe ich". Geht das Paket verloren, steht im
+        // nächsten dasselbe drin.
+        let bestaetigungsGrenze = Calendar.current.date(
+            byAdding: .day, value: -Self.bestaetigungTage, to: Date()
+        ) ?? .distantPast
+        paket[Feld.bestaetigt] = alle
+            .filter { $0.zeitpunkt >= bestaetigungsGrenze && !$0.kennung.isEmpty }
+            .map { $0.kennung }
+
+        // Die Tagesziele schickt nur das iPhone – dort werden sie gesetzt,
+        // die Uhr hat gar keine Einstellung dafür. Ohne das rechnet sie
+        // dauerhaft mit den voreingestellten 2.000 ml, egal was am Telefon
+        // steht: Ring und Prozente wären auf der Uhr schlicht falsch.
+        paket[Feld.ziele] = zielDatensaetze(context: context, abTag: grenze)
+
+        // Und die fertige Serie, die die Uhr selbst nicht rechnen kann.
+        let summen = Statistik.summenProTag(alle)
+        let stand = Statistik.streakStand(
+            summen: summen,
+            plan: Zielplan((try? context.fetch(FetchDescriptor<Zielwert>())) ?? [])
+        )
+        paket[Feld.serie] = [
+            Feld.serieTage: stand.aktuell,
+            Feld.serieSchutz: stand.schutzGenutztGesamt,
+            // Gerechnet wird nur über abgeschlossene Tage, der Stand gilt also
+            // bis gestern. Die Uhr zählt selbst weiter, siehe `Uhrenserie`.
+            Feld.serieBisTag: Calendar.current.startOfDay(for: Date())
+                .timeIntervalSince1970
+        ] as [String: Any]
+        #endif
+
+        // Beim Öffnen ruft mehr als eine Stelle den Abgleich – App, Ansicht,
+        // Rückmeldung der Verbindung. Ohne diese Sperre gingen fünf inhaltlich
+        // gleiche Pakete binnen einer Sekunde raus, jedes mit vollem Auslesen
+        // der Datenbank. Ändert sich in dieser Zeit wirklich etwas, sieht der
+        // Vergleich das und lässt es durch.
+        let inhalt = signatur(paket)
+        if inhalt == letzterInhalt, Date().timeIntervalSince(letzteMeldung) < 3 { return }
+        letzterInhalt = inhalt
+        letzteMeldung = Date()
 
         // Der Zähler sorgt dafür, dass sich das Paket immer unterscheidet.
         // Ohne ihn verwirft das System einen Stand, der demselben entspricht,
@@ -142,35 +231,101 @@ final class Uhrensync: NSObject {
         let speicher = Datenspeicher.gemeinsameEinstellungen
         let folge = speicher.integer(forKey: Self.folgeSchluessel) + 1
         speicher.set(folge, forKey: Self.folgeSchluessel)
+        paket[Feld.folge] = folge
 
-        var paket: [String: Any] = [
-            Feld.eintraege: eintraege.map(alsDatensatz),
-            Feld.geloescht: Array(grabsteine().keys),
-            Feld.folge: folge
+        hinterlegen(paket, ueber: sitzung)
+    }
+
+    /// Woran erkannt wird, dass sich seit der letzten Meldung nichts geändert
+    /// hat. Absichtlich nur im Arbeitsspeicher: Nach einem Neustart soll wieder
+    /// gemeldet werden, egal was vorher war.
+    private var letzterInhalt = ""
+    private var letzteMeldung = Date.distantPast
+
+    /// Der Inhalt eines Pakets als vergleichbarer Text – ohne den Folgezähler,
+    /// der sich ja immer unterscheidet.
+    ///
+    /// Alles wird sortiert: Die Reihenfolge in einem Wörterbuch liegt in Swift
+    /// nicht fest, zwei inhaltsgleiche Pakete sähen sonst verschieden aus.
+    private func signatur(_ paket: [String: Any]) -> String {
+        let eintraege = (paket[Feld.eintraege] as? [[String: Any]] ?? []).map {
+            "\($0[Feld.kennung] ?? "")/\($0[Feld.mengeML] ?? "")/\($0[Feld.zeitpunkt] ?? "")/\($0[Feld.typ] ?? "")"
+        }
+        let ziele = (paket[Feld.ziele] as? [[String: Any]] ?? []).map {
+            "\($0[Feld.abDatum] ?? "")=\($0[Feld.zielML] ?? "")"
+        }
+        var teile = [
+            "e:" + eintraege.sorted().joined(separator: ","),
+            "g:" + (paket[Feld.geloescht] as? [String] ?? []).sorted().joined(separator: ","),
+            "b:" + (paket[Feld.bestaetigt] as? [String] ?? []).sorted().joined(separator: ","),
+            "z:" + ziele.sorted().joined(separator: ",")
         ]
+        if let gemeldet = paket[Feld.serie] as? [String: Any] {
+            teile.append("s:\(gemeldet[Feld.serieTage] ?? "")/\(gemeldet[Feld.serieSchutz] ?? "")/\(gemeldet[Feld.serieBisTag] ?? "")")
+        }
+        return teile.joined(separator: "|")
+    }
 
-        #if os(iOS)
-        // Die Tagesziele schickt nur das iPhone – dort werden sie gesetzt,
-        // die Uhr hat gar keine Einstellung dafür. Ohne das rechnet sie
-        // dauerhaft mit den voreingestellten 2.000 ml, egal was am Telefon
-        // steht: Ring, Prozente und Serie wären auf der Uhr schlicht falsch.
-        let ziele = (try? context.fetch(FetchDescriptor<Zielwert>())) ?? []
-        paket[Feld.ziele] = ziele.map {
+    /// Legt den Stand ab – und macht ihn kleiner, wenn er nicht durchpasst.
+    ///
+    /// Das System weist ein zu großes Paket zurück. Ohne diese Schleife ginge
+    /// der Stand dann **gar nicht** raus, und zwar stillschweigend: Der Anker,
+    /// auf dem die ganze Zuverlässigkeit ruht, fiele unbemerkt aus.
+    ///
+    /// **Gekürzt wird ausschließlich bei „zu groß".** Jeder andere Fehler –
+    /// keine Uhr gekoppelt, App drüben nicht installiert, Sitzung noch nicht
+    /// bereit – hat mit der Größe nichts zu tun. Darauf hin zu kürzen würde
+    /// nichts verbessern und im Ernstfall einen halben Stand verschicken, der
+    /// jedes Mal woanders abschneidet.
+    private func hinterlegen(_ paket: [String: Any], ueber sitzung: WCSession) {
+        var versuch = paket
+        var eintraege = paket[Feld.eintraege] as? [[String: Any]] ?? []
+
+        while true {
+            do {
+                try sitzung.updateApplicationContext(versuch)
+                return
+            } catch {
+                let zuGross = (error as? WCError)?.code == .payloadTooLarge
+                // Kürzen kann nur helfen, solange es etwas zu kürzen gibt.
+                guard zuGross, eintraege.count > 1 else {
+                    #if DEBUG
+                    print("Uhrensync: Stand konnte nicht hinterlegt werden – \(error)")
+                    #endif
+                    return
+                }
+                // Die neuesten behalten: Was hier wegfällt, ist das Älteste –
+                // und das liegt drüben mit der größten Wahrscheinlichkeit
+                // längst. Der nächste Stand holt den Rest nach.
+                eintraege = Array(eintraege.suffix(eintraege.count / 2))
+                versuch[Feld.eintraege] = eintraege
+            }
+        }
+    }
+
+    #if os(iOS)
+    /// Die Ziele, die die Uhr für ihr Fenster braucht.
+    ///
+    /// Alle ab dem Stichtag – **und das letzte davor**. Ohne dieses eine fehlt
+    /// der Uhr die Grundlage für die Tage im Fenster, und sie fiele auf die
+    /// voreingestellten 2.000 ml zurück, obwohl längst ein anderes Ziel gilt.
+    private func zielDatensaetze(context: ModelContext, abTag: Date) -> [[String: Any]] {
+        let alle = ((try? context.fetch(FetchDescriptor<Zielwert>())) ?? [])
+            .sorted { $0.abDatum < $1.abDatum }
+
+        var noetig = alle.filter { $0.abDatum >= abTag }
+        if let davor = alle.last(where: { $0.abDatum < abTag }) {
+            noetig.insert(davor, at: 0)
+        }
+
+        return noetig.map {
             [
                 Feld.abDatum: $0.abDatum.timeIntervalSince1970,
                 Feld.zielML: $0.zielML
             ] as [String: Any]
         }
-        #endif
-
-        do {
-            try sitzung.updateApplicationContext(paket)
-        } catch {
-            #if DEBUG
-            print("Uhrensync: Stand konnte nicht hinterlegt werden – \(error)")
-            #endif
-        }
     }
+    #endif
 
     /// Schickt einen neuen Eintrag sofort ans andere Gerät.
     ///
@@ -237,7 +392,8 @@ final class Uhrensync: NSObject {
     /// Ergänzt, was fehlt, und entfernt, was drüben als gelöscht vermerkt ist.
     /// Mehr nicht – insbesondere wird nichts weggeräumt, bloß weil es im Paket
     /// fehlt. Das ist der Grund, warum hier keine Daten verloren gehen können.
-    private func zusammenfuehren(_ paket: [String: Any]) {
+    @discardableResult
+    private func zusammenfuehren(_ paket: [String: Any]) -> Bool {
         let context = ModelContext(Datenspeicher.container)
         let vorhandene = (try? context.fetch(FetchDescriptor<Eintrag>())) ?? []
 
@@ -261,13 +417,13 @@ final class Uhrensync: NSObject {
             #if os(iOS)
             // Vor dem Löschen festhalten – danach fehlen die Angaben, mit
             // denen sich der Eintrag in Health wiederfinden lässt.
-            var fuerHealth: [(menge: Double, zeitpunkt: Date)] = []
+            var fuerHealth: [(kennung: String, menge: Double, zeitpunkt: Date)] = []
             #endif
 
             for eintrag in vorhandene
             where !eintrag.kennung.isEmpty && gesucht.contains(eintrag.kennung) {
                 #if os(iOS)
-                fuerHealth.append((eintrag.wirksameML, eintrag.zeitpunkt))
+                fuerHealth.append((eintrag.kennung, eintrag.wirksameML, eintrag.zeitpunkt))
                 #endif
                 context.delete(eintrag)
                 geaendert = true
@@ -280,7 +436,9 @@ final class Uhrensync: NSObject {
                 Task {
                     for satz in fuerHealth {
                         await Gesundheit.loeschen(
-                            wirksameML: satz.menge, zeitpunkt: satz.zeitpunkt
+                            kennung: satz.kennung,
+                            wirksameML: satz.menge,
+                            zeitpunkt: satz.zeitpunkt
                         )
                     }
                 }
@@ -327,13 +485,95 @@ final class Uhrensync: NSObject {
             geaendert = zieleAbgleichen(zieleListe, context: context) || geaendert
         }
 
-        guard geaendert else { return }
+        #if os(watchOS)
+        // 4. Die fertige Serie übernehmen.
+        if let gemeldet = paket[Feld.serie] as? [String: Any],
+           let tage = gemeldet[Feld.serieTage] as? Int,
+           let schutz = gemeldet[Feld.serieSchutz] as? Int,
+           let bis = gemeldet[Feld.serieBisTag] as? Double {
+            Datenspeicher.uhrSerieMerken(
+                tage: tage,
+                schutzGenutzt: schutz,
+                abgeschlossenBis: Date(timeIntervalSince1970: bis)
+            )
+        }
+
+        // 5. Und erst ganz zum Schluss vergessen, was drüben sicher liegt.
+        if let bestaetigt = paket[Feld.bestaetigt] as? [String] {
+            geaendert = altesVergessen(Set(bestaetigt), context: context) || geaendert
+        }
+        #endif
+
+        // Hat die Gegenseite etwas nicht, das hier liegt? Nur dann lohnt eine
+        // Antwort. Ohne diese Frage antwortet jede Seite auf jedes Paket, die
+        // andere darauf wieder – und weil der Folgezähler jedes Paket
+        // unterscheidbar macht, läuft das im Kreis, solange beide Apps offen
+        // sind. Das kostet Strom und schreibt ununterbrochen in die Datenbank.
+        let ihre = Set(liste.compactMap { lesen($0)?.kennung })
+        let fehltDrueben = !eigeneKennungen(context: context).subtracting(ihre).isEmpty
+
+        guard geaendert else { return fehltDrueben }
         // SwiftData reicht die Änderung von selbst an alle Ansichten weiter,
         // die auf derselben Datenbank sitzen – nichts weiter zu tun.
         try? context.save()
         doppelteEntfernen(context)
         Datenspeicher.widgetAktualisieren()
+
+        // Hier hat sich etwas geändert – dann können sich auch die Zahlen
+        // geändert haben, die das andere Gerät von hier bekommt.
+        return true
     }
+
+    /// Die Kennungen, die in ein Paket von hier hineingehören.
+    ///
+    /// Auf der Uhr alles, auf dem iPhone das Fenster, das die Uhr braucht –
+    /// dieselbe Auswahl wie in `standMelden`. Sonst gälte ein Eintrag, den
+    /// dieses Gerät gar nicht verschickt, dauerhaft als "drüben fehlt noch
+    /// etwas", und die Geräte reichten sich endlos Pakete zu.
+    private func eigeneKennungen(context: ModelContext) -> Set<String> {
+        let alle = (try? context.fetch(FetchDescriptor<Eintrag>())) ?? []
+        #if os(watchOS)
+        return Set(alle.map { $0.kennung })
+        #else
+        let grenze = Calendar.current.date(
+            byAdding: .day, value: -Self.uhrTage, to: Date()
+        ) ?? .distantPast
+        return Set(alle.filter { $0.zeitpunkt >= grenze }.map { $0.kennung })
+        #endif
+    }
+
+    #if os(watchOS)
+    /// Wirft auf der Uhr weg, was alt **und** drüben angekommen ist.
+    ///
+    /// Das ist kein Löschen: Es entsteht kein Grabstein, das iPhone erfährt
+    /// nichts davon, sein Archiv bleibt unberührt. Die Uhr hört nur auf, etwas
+    /// vorzuhalten, das sie nicht mehr braucht.
+    ///
+    /// **Die eine Bedingung, an der alles hängt:** Weg darf nur, was in der
+    /// Bestätigungsliste des iPhones steht. Ein Eintrag, den die Uhr ohne
+    /// Telefon aufgenommen hat, bleibt liegen – Wochen, wenn es sein muss –,
+    /// bis das iPhone ihn bestätigt. Deshalb steht diese Prüfung auch nicht
+    /// unter einem Zeitfenster: Alter allein ist nie ein Grund.
+    ///
+    /// Eine leere Liste bedeutet "keine Auskunft", nicht "habe nichts". Sonst
+    /// räumte ein unvollständiges Paket der Uhr den Speicher leer.
+    private func altesVergessen(_ bestaetigt: Set<String>, context: ModelContext) -> Bool {
+        guard !bestaetigt.isEmpty else { return false }
+
+        let grenze = Calendar.current.date(
+            byAdding: .day, value: -Self.uhrVergessenTage, to: Date()
+        ) ?? .distantPast
+
+        let ueberfluessig = ((try? context.fetch(FetchDescriptor<Eintrag>())) ?? [])
+            .filter { $0.zeitpunkt < grenze && bestaetigt.contains($0.kennung) }
+        guard !ueberfluessig.isEmpty else { return false }
+
+        for eintrag in ueberfluessig {
+            context.delete(eintrag)
+        }
+        return true
+    }
+    #endif
 
     /// Gibt Einträgen ohne Kennung eine.
     ///
@@ -538,10 +778,14 @@ extension Uhrensync: WCSessionDelegate {
     nonisolated func session(_ session: WCSession,
                              didReceiveApplicationContext applicationContext: [String: Any]) {
         Task { @MainActor in
-            self.zusammenfuehren(applicationContext)
-            // Der eigene Stand zurück: Was hier liegt und drüben fehlt, ist
-            // damit sofort unterwegs, statt auf die nächste Änderung zu warten.
-            self.standMelden()
+            // Der eigene Stand zurück, aber nur wenn es etwas zu sagen gibt:
+            // Was hier liegt und drüben fehlt, ist damit sofort unterwegs,
+            // statt auf die nächste Änderung zu warten. Hat die Gegenseite
+            // schon alles, bleibt es still – sonst antworten sich beide
+            // gegenseitig, solange die Apps offen sind.
+            if self.zusammenfuehren(applicationContext) {
+                self.standMelden()
+            }
         }
     }
 

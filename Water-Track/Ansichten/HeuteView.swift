@@ -493,7 +493,12 @@ struct HeuteView: View {
 
         if healthAn {
             let wirksam = eintrag.wirksameML
-            Task { await Gesundheit.schreiben(wirksameML: wirksam, zeitpunkt: zeitpunkt) }
+            let kennung = eintrag.kennung
+            Task {
+                await Gesundheit.schreiben(
+                    wirksameML: wirksam, zeitpunkt: zeitpunkt, kennung: kennung
+                )
+            }
         }
     }
 
@@ -507,7 +512,9 @@ struct HeuteView: View {
 
         // Die Angaben sichern, bevor die Einträge weg sind – danach lässt
         // sich in Health nicht mehr finden, was gemeint war.
-        let fuerHealth = zuLoeschen.map { (menge: $0.wirksameML, zeitpunkt: $0.zeitpunkt) }
+        let fuerHealth = zuLoeschen.map {
+            (kennung: $0.kennung, menge: $0.wirksameML, zeitpunkt: $0.zeitpunkt)
+        }
 
         for eintrag in zuLoeschen {
             context.delete(eintrag)
@@ -520,7 +527,9 @@ struct HeuteView: View {
         if healthAn {
             Task {
                 for satz in fuerHealth {
-                    await Gesundheit.loeschen(wirksameML: satz.menge, zeitpunkt: satz.zeitpunkt)
+                    await Gesundheit.loeschen(
+                        kennung: satz.kennung, wirksameML: satz.menge, zeitpunkt: satz.zeitpunkt
+                    )
                 }
             }
         }

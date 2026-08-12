@@ -137,5 +137,44 @@ enum Datenspeicher {
         gemeinsameEinstellungen.set(tage, forKey: serieSchluessel)
         widgetAktualisieren()
     }
+
+    // MARK: - Die Serie, wie das iPhone sie gerechnet hat
+
+    private static let uhrSerieTage = "uhrSerieTage"
+    private static let uhrSerieSchutz = "uhrSerieSchutz"
+    private static let uhrSerieBisTag = "uhrSerieBisTag"
+
+    /// Was das iPhone zuletzt über die Serie gemeldet hat.
+    ///
+    /// Dieselbe Aufteilung wie beim Widget eine Ebene höher: Wer die ganze
+    /// Historie hat, rechnet – wer sie nicht hat, liest nach. Die Uhr hält nur
+    /// wenige Tage vor und käme deshalb nie auf die richtige Zahl.
+    ///
+    /// `nil`, solange das iPhone sich noch nie gemeldet hat. Dann zeigt die Uhr
+    /// lieber nichts an als eine Zahl, die zu klein ist.
+    static var uhrSerie: (tage: Int, schutzGenutzt: Int, abgeschlossenBis: Date)? {
+        let speicher = gemeinsameEinstellungen
+        guard let bis = speicher.object(forKey: uhrSerieBisTag) as? Double else { return nil }
+        return (
+            speicher.integer(forKey: uhrSerieTage),
+            speicher.integer(forKey: uhrSerieSchutz),
+            Date(timeIntervalSince1970: bis)
+        )
+    }
+
+    static func uhrSerieMerken(tage: Int, schutzGenutzt: Int, abgeschlossenBis: Date) {
+        let speicher = gemeinsameEinstellungen
+        speicher.set(tage, forKey: uhrSerieTage)
+        speicher.set(schutzGenutzt, forKey: uhrSerieSchutz)
+        speicher.set(abgeschlossenBis.timeIntervalSince1970, forKey: uhrSerieBisTag)
+    }
+
+    /// Räumt auch die gemeldete Serie weg – gehört zu "alles zurücksetzen".
+    static func uhrSerieVergessen() {
+        let speicher = gemeinsameEinstellungen
+        speicher.removeObject(forKey: uhrSerieTage)
+        speicher.removeObject(forKey: uhrSerieSchutz)
+        speicher.removeObject(forKey: uhrSerieBisTag)
+    }
 }
 

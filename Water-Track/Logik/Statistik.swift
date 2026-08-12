@@ -176,6 +176,43 @@ enum Statistik {
         streakStand(summen: summen, plan: plan).laengste
     }
 
+    #if os(watchOS)
+    /// Die Serie, so weit die Uhr sie verantworten kann.
+    ///
+    /// Sie hält nur wenige Tage vor und kann die Serie deshalb nicht selbst
+    /// rechnen – die Zahl käme immer zu klein heraus. Grundlage ist der Stand,
+    /// den das iPhone gemeldet hat; die Tage danach zählt die Uhr aus ihren
+    /// eigenen Einträgen dazu.
+    ///
+    /// `sicher` ist falsch, sobald seitdem ein Tag ohne erreichtes Ziel liegt:
+    /// Ob dort ein Schutz eingesprungen ist, weiß nur das iPhone. Dann steht
+    /// die Zahl unter Vorbehalt, statt eine Genauigkeit vorzutäuschen.
+    ///
+    /// `nil`, solange sich das iPhone noch nie gemeldet hat.
+    static func serieLautPhone(summen: [Date: Double],
+                               plan: Zielplan) -> (tage: Int, schutzGenutzt: Int, sicher: Bool)? {
+        guard let gemeldet = Datenspeicher.uhrSerie else { return nil }
+
+        var tage = gemeldet.tage
+        var sicher = true
+        let heute = kalender.startOfDay(for: Date())
+        var tag = kalender.startOfDay(for: gemeldet.abgeschlossenBis)
+
+        // Nur abgeschlossene Tage – der heutige zählt noch nirgends mit.
+        while tag < heute {
+            guard erreicht(tag, summen: summen, plan: plan) else {
+                sicher = false
+                break
+            }
+            tage += 1
+            guard let naechster = kalender.date(byAdding: .day, value: 1, to: tag) else { break }
+            tag = naechster
+        }
+
+        return (tage, gemeldet.schutzGenutzt, sicher)
+    }
+    #endif
+
     /// Wie oft wurde das Ziel insgesamt erreicht?
     static func erreichteTageGesamt(summen: [Date: Double], plan: Zielplan) -> Int {
         summen.keys.filter { erreicht($0, summen: summen, plan: plan) }.count

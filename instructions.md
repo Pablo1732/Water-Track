@@ -27,6 +27,8 @@ Wert legt, und die Entscheidungen, die schon gefallen sind.
 Nicht ohne Not umwerfen – jede davon war ein Umweg:
 
 - **Der Abgleich führt zusammen, „iPhone gewinnt" wurde verworfen.** Eine strikte Quelle löscht Uhr-Einträge, die noch unterwegs sind. Entfernt wird nur, was ausdrücklich als gelöscht vermerkt ist.
+- **Die Uhr ist Erfassungsgerät, das iPhone Archiv.** Sie hält wenige Tage vor und bekommt alles, was mehr Historie braucht, fertig gerechnet. Ein zweites vollständiges Archiv auf der Uhr wäre entweder zu groß oder heimlich unvollständig – und rechnete dann falsch.
+- **Vergessen auf der Uhr nur gegen Bestätigung.** Weg darf nur, was das iPhone nachweislich hat; Alter allein ist nie ein Grund. Sonst verschwindet, was ohne Telefon aufgenommen wurde.
 - **Serie, Schutz und Erfolge werden nie gespeichert**, sondern immer neu aus den Einträgen gerechnet. Nur deshalb repariert sich die Vergangenheit, wenn Einträge verspätet ankommen.
 - **Mengen-Rad in 10-ml-Schritten.** Feiner wäre möglich, aber dann liegen 200, 250 und 500 nicht mehr auf dem Raster.
 - **Digital Crown: Systemphysik nutzen.** Eigene Tempo-Rechnung und Apples fertiges Rad waren beide schlechter.
@@ -34,6 +36,8 @@ Nicht ohne Not umwerfen – jede davon war ein Umweg:
 
 ## Fallen (teuer gelernt)
 
+- **Identität wird vergeben, nie aus Inhalt errechnet.** Zwei Einträge galten bei gleicher Sekunde, Menge und Sorte als derselbe – laut Kommentar „kann kein Mensch erzeugen". Doch: zwei schnelle Tipper, zwei Nachträge für denselben Tag. Das Aufräumen der Doppelten löschte daraufhin echte Daten. Ein „das kann nicht vorkommen" im Code ist das Warnsignal, nicht die Begründung – erst recht, wenn ein Löschen daran hängt. Wer löscht, muss beweisen, dass es dasselbe ist; im Zweifel behalten. Gilt überall, wo Daten wiedergefunden werden, auch außerhalb der App (Health).
+- **Kein Gerät rechnet aus Daten, die es nur ausschnittsweise hat.** Die Uhr hielt 30 Tage vor und rechnete daraus die Serie: eine plausible, falsche Zahl, ohne Vorbehalt angezeigt. Entweder das Gerät hat alles, was die Rechnung braucht, oder es bekommt das fertige Ergebnis. Bei jeder Zahl fragen: woraus gerechnet, und liegt das hier vollständig?
 - **SwiftData: nach `insert`/`delete` sofort `try? context.save()`.** Sonst sieht der Abgleich den Eintrag nicht, hält ihn für neu und legt ihn ein zweites Mal an.
 - **Blätter mit Inhalt: `.sheet(item:)`**, nie `isPresented` plus getrennter Zustand. Sonst baut SwiftUI das Blatt mit dem Stand von davor.
 - **Nicht pro Bildaufbau neu rechnen.** Serie und Statistik einmal im `body` ausrechnen und durchreichen.
@@ -42,10 +46,19 @@ Nicht ohne Not umwerfen – jede davon war ein Umweg:
 
 ## Nicht automatisiert testbar
 
-Krone drehen · Abgleich zwischen echten Geräten · HealthKit · Tab-Leiste
-(nimmt keine synthetischen Tipps) · Widget-Knöpfe · alles unter einer Sekunde.
-Solche Sachen prüft Pablo selbst – er braucht dafür eine klare Anleitung, was
-er tun und worauf er achten soll.
+Krone drehen · HealthKit · Widget-Knöpfe · Aufwecken der Uhr im Hintergrund ·
+alles unter einer Sekunde. Solche Sachen prüft Pablo selbst – er braucht dafür
+eine klare Anleitung, was er tun und worauf er achten soll.
+
+**Tipps kommen im Simulator nicht an** (Wischen schon). Was Tippen bräuchte,
+stattdessen über die Datenbank prüfen: `WaterTrack.store` im App-Group-Ordner
+mit `sqlite3` lesen – oder einen Auslöser hinter `#if DEBUG` einbauen, per
+`SIMCTL_CHILD_…` starten und danach wieder entfernen.
+
+**Der Abgleich ist doch automatisiert prüfbar:** iPhone- und Watch-Simulator
+sind gekoppelt, WatchConnectivity läuft zwischen ihnen. Beide Datenbanken vorher
+und nachher vergleichen. Einstellungen dabei nur über die App ändern – von außen
+gesetzte Werte überschreibt das System.
 
 ## Diese Datei
 

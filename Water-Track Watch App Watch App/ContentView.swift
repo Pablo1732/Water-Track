@@ -427,18 +427,28 @@ struct ContentView: View {
 
     // MARK: - Seite 4: Serie und Durchschnitt
 
+    /// Serie und Schutz kommen vom iPhone – die Uhr hält nur wenige Tage vor
+    /// und käme selbst gerechnet immer auf eine zu kleine Zahl. Der Wochen-
+    /// schnitt daneben stammt sehr wohl aus ihren eigenen Einträgen: Sieben
+    /// Tage hat sie vollständig.
     private var serieSeite: some View {
         let summen = Statistik.summenProTag(alleEintraege)
-        let stand = Statistik.streakStand(summen: summen, plan: plan)
+        let serie = Statistik.serieLautPhone(summen: summen, plan: plan)
         let woche = Statistik.letzteTage(7, summen: summen, plan: plan)
         let schnitt = woche.isEmpty ? 0 : woche.reduce(0) { $0 + $1.ml } / Double(woche.count)
 
         return ScrollView {
             VStack(spacing: 10) {
-                kennzahl("flame.fill", .orange,
-                         "\(stand.aktuell)", "Tage in Folge")
-                kennzahl("snowflake", .cyan,
-                         "\(stand.schutzGenutztGesamt)", "Schutz genutzt")
+                if let serie {
+                    kennzahl("flame.fill", .orange,
+                             "\(serie.tage)",
+                             serie.sicher ? "Tage in Folge" : "Tage in Folge · ungeprüft")
+                    kennzahl("snowflake", .cyan,
+                             "\(serie.schutzGenutzt)", "Schutz genutzt")
+                } else {
+                    // Lieber ein Strich als eine Zahl, die zu klein ist.
+                    kennzahl("flame.fill", .orange, "–", "Serie: warte aufs iPhone")
+                }
                 kennzahl("chart.bar.fill", .blue,
                          "\(Int(schnitt))", "Ø ml pro Tag")
             }

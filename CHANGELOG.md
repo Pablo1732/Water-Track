@@ -2,6 +2,41 @@
 
 Nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.1.0] – 2026-08-12
+
+Der Abgleich zwischen iPhone und Uhr ist neu aufgeteilt. Vorher hielten beide
+Geräte dasselbe vor, nur die Uhr eben unvollständig – und rechnete trotzdem
+damit. Jetzt hat jedes seine Aufgabe: **Das iPhone ist das Archiv, die Uhr ein
+Erfassungsgerät.**
+
+### Behoben
+
+- **Die Serie auf der Uhr war zu klein.** Sie kannte nur die letzten 30 Tage und
+  rechnete die Serie daraus – bei einer längeren Serie stand auf der Uhr also
+  eine andere Zahl als am Telefon, ohne dass man es merken konnte. Serie und
+  Schutz kommen jetzt fertig gerechnet vom iPhone, das die ganze Historie hat.
+  Sind seitdem Tage vergangen, die die Uhr selbst beurteilen kann, zählt sie sie
+  dazu; kann sie es nicht, steht die Zahl sichtbar unter Vorbehalt.
+- **Ein Eintrag, der weiter als 30 Tage zurücklag, konnte den Abgleich
+  verpassen.** Der vollständige Stand, der als Netz unter allem liegt, reichte
+  nur so weit zurück. Die Uhr schickt jetzt immer alles, was sie hat.
+- **In Apple Health konnte ein Löschen zu viel entfernen.** Gesucht wurde über
+  Zeitpunkt und Menge, und entfernt wurde *alles*, was passte – bei zwei
+  gleichen Schlucken kurz hintereinander also beide. Jede Probe trägt jetzt die
+  Kennung ihres Eintrags.
+
+### Geändert
+
+- Die Uhr hält **sieben Tage** vor statt 30. Alles Ältere gibt sie ab – aber
+  **erst, wenn das iPhone bestätigt hat, dass es den Eintrag hat.** Was du ohne
+  Telefon eingetragen hast, bleibt auf der Uhr liegen, bis es angekommen ist,
+  und wenn es Wochen dauert.
+- **Weniger Funkverkehr.** Beide Geräte antworteten sich gegenseitig auf jedes
+  Paket, solange beide Apps offen waren. Jetzt antwortet nur, wer wirklich etwas
+  zu melden hat – beim Öffnen ein Paket statt fünf.
+- Passt ein Stand nicht durch, wird er verkleinert und erneut versucht, statt
+  stillschweigend auszufallen.
+
 ## [1.0.3] – 2026-08-12
 
 ### Behoben

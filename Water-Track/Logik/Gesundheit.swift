@@ -30,11 +30,19 @@ enum Gesundheit {
         verfuegbar && speicher.authorizationStatus(for: wasserTyp) == .sharingAuthorized
     }
 
+    /// Unter diesem Namen hängt die Kennung des Eintrags an der Health-Probe.
+    ///
+    /// Health vergibt eigene Kennungen, die wir uns nirgends merken könnten –
+    /// also hängen wir unsere an und finden die Probe später zweifelsfrei
+    /// wieder. Ohne das bliebe nur die Suche nach Zeit und Menge, und die
+    /// trifft bei zwei gleichen Schlucken kurz hintereinander beide.
+    private static let kennungSchluessel = "WaterTrackKennung"
+
     /// Trägt einen Schluck in Health ein.
     ///
     /// Wir schreiben die *wirksame* Menge, nicht die rohe – in Health soll
     /// stehen, was tatsächlich zur Flüssigkeitsaufnahme beigetragen hat.
-    static func schreiben(wirksameML: Double, zeitpunkt: Date) async {
+    static func schreiben(wirksameML: Double, zeitpunkt: Date, kennung: String) async {
         guard darfSchreiben, wirksameML > 0 else { return }
 
         let menge = HKQuantity(unit: .literUnit(with: .milli), doubleValue: wirksameML)
@@ -42,7 +50,8 @@ enum Gesundheit {
             type: wasserTyp,
             quantity: menge,
             start: zeitpunkt,
-            end: zeitpunkt
+            end: zeitpunkt,
+            metadata: kennung.isEmpty ? nil : [kennungSchluessel: kennung]
         )
         try? await speicher.save(probe)
     }
@@ -54,37 +63,69 @@ enum Gesundheit {
     /// diese App eingegrenzt, sodass hier nichts verschwinden kann, was ein
     /// anderes Programm oder du selbst von Hand eingetragen hast.
     ///
-    /// Gesucht wird über den Zeitpunkt, auf die Sekunde genau. Zwei eigene
-    /// Einträge in derselben Sekunde mit derselben Menge gibt es praktisch
-    /// nicht – und selbst dann verschwände nur ein Doppel, das ohnehin
-    /// zusammengehört.
-    static func loeschen(wirksameML: Double, zeitpunkt: Date) async {
+    /// Gefunden wird die Probe über die Kennung des Eintrags – dieselbe, an der
+    /// auch iPhone und Uhr ihn wiedererkennen. Sie steht in den Zusatzangaben
+    /// der Probe, siehe `kennungSchluessel`.
+    static func loeschen(kennung: String, wirksameML: Double, zeitpunkt: Date) async {
         guard darfSchreiben, wirksameML > 0 else { return }
 
-        // Eine Sekunde Spielraum: Health rundet Zeitstempel nicht, aber ein
-        // exakter Vergleich auf den Bruchteil wäre unnötig zerbrechlich.
+        let nurVonUns = HKQuery.predicateForObjects(from: HKSource.default())
+
+        if !kennung.isEmpty {
+            let mitKennung = HKQuery.predicateForObjects(
+                withMetadataKey: kennungSchluessel, allowedValues: [kennung]
+            )
+            let abfrage = HKSampleQueryDescriptor(
+                predicates: [.quantitySample(
+                    type: wasserTyp,
+                    predicate: NSCompoundPredicate(
+                        andPredicateWithSubpredicates: [nurVonUns, mitKennung]
+                    )
+                )],
+                sortDescriptors: []
+            )
+            if let gefunden = try? await abfrage.result(for: speicher), !gefunden.isEmpty {
+                try? await speicher.delete(gefunden)
+                return
+            }
+        }
+
+        // Kein Treffer über die Kennung: eine Probe von früher, als noch keine
+        // mitgeschrieben wurde. Dann bleibt nur die Suche über Zeit und Menge.
+        //
+        // **Und dabei genau eine löschen**, die zeitlich am nächsten liegende.
+        // Zwei Schlucke derselben Menge im selben Moment sind hier nicht
+        // auseinanderzuhalten – dann verschwindet einer von beiden, und der
+        // andere bleibt. Alle zu löschen, die passen, wäre der bequemere Weg
+        // und würde einen Eintrag mitreißen, den niemand angerührt hat.
         let zeitraum = HKQuery.predicateForSamples(
             withStart: zeitpunkt.addingTimeInterval(-1),
             end: zeitpunkt.addingTimeInterval(1)
         )
-        let nurVonUns = HKQuery.predicateForObjects(from: HKSource.default())
-        let zusammen = NSCompoundPredicate(andPredicateWithSubpredicates: [zeitraum, nurVonUns])
-
         let abfrage = HKSampleQueryDescriptor(
-            predicates: [.quantitySample(type: wasserTyp, predicate: zusammen)],
+            predicates: [.quantitySample(
+                type: wasserTyp,
+                predicate: NSCompoundPredicate(
+                    andPredicateWithSubpredicates: [zeitraum, nurVonUns]
+                )
+            )],
             sortDescriptors: []
         )
 
         guard let gefunden = try? await abfrage.result(for: speicher) else { return }
 
-        // Nur was auch der Menge nach passt – sonst räumt ein Löschen um
-        // 8:00 Uhr auch einen zweiten Schluck derselben Sekunde weg.
         let einheit = HKUnit.literUnit(with: .milli)
-        let passend = gefunden.filter {
-            abs($0.quantity.doubleValue(for: einheit) - wirksameML) < 0.5
-        }
+        let passend = gefunden
+            .filter { abs($0.quantity.doubleValue(for: einheit) - wirksameML) < 0.5 }
+            // Proben mit Kennung gehören einem anderen Eintrag, der noch da
+            // ist – die sind ausdrücklich nicht gemeint.
+            .filter { $0.metadata?[kennungSchluessel] == nil }
+            .min { links, rechts in
+                abs(links.startDate.timeIntervalSince(zeitpunkt))
+                    < abs(rechts.startDate.timeIntervalSince(zeitpunkt))
+            }
 
-        guard !passend.isEmpty else { return }
-        try? await speicher.delete(passend)
+        guard let passend else { return }
+        try? await speicher.delete([passend])
     }
 }
