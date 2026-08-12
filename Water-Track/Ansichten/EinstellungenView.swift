@@ -143,7 +143,7 @@ struct ZielEinstellungen: View {
     var body: some View {
         List {
             Section {
-                Stepper(value: $entwurfZiel, in: 500...6000, step: 100) {
+                Stepper(value: $entwurfZiel, in: Zielplan.bereich, step: 100) {
                     HStack {
                         Text("Tagesziel")
                         Spacer()
@@ -705,6 +705,12 @@ struct ZielVerlaufView: View {
                     }
                 }
                 .onDelete { positionen in
+                    // Das letzte Ziel bleibt stehen. Ohne eines gälten
+                    // rückwirkend die voreingestellten 2.000 ml – und damit
+                    // würde jeder vergangene Tag neu bewertet, Serie und
+                    // Erfolge inbegriffen.
+                    guard zielwerte.count - positionen.count >= 1 else { return }
+
                     for position in positionen {
                         context.delete(zielwerte[position])
                     }

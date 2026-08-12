@@ -140,13 +140,40 @@ final class Uhrensync: NSObject {
         // hereinkommt.
         doppelteEntfernen()
 
-        guard let sitzung, sitzung.activationState == .activated else { return }
+        guard let sitzung else {
+            // Kein WatchConnectivity auf diesem Gerät – auf einen Abgleich
+            // wartet hier niemand mehr.
+            ersteRundeErledigt = true
+            return
+        }
+        guard sitzung.activationState == .activated else { return }
 
         let bereitliegend = sitzung.receivedApplicationContext
         if !bereitliegend.isEmpty {
             zusammenfuehren(bereitliegend)
         }
         standMelden()
+        ersteRundeErledigt = true
+    }
+
+    /// Ob seit dem Start einmal abgeglichen wurde.
+    ///
+    /// Wichtig für alles, was aus den Daten einen Schluss zieht, den man nicht
+    /// zurücknehmen kann – allen voran der Bildschirm „Deine Serie ist
+    /// gerissen". Der lief bisher los, bevor die Uhr ihre Einträge von gestern
+    /// abliefern konnte: Wer abends ohne Telefon getrunken hat, bekam morgens
+    /// eine gerissene Serie gezeigt, die es nie gab.
+    private(set) var ersteRundeErledigt = false
+
+    /// Wartet auf den ersten Abgleich – aber nicht ewig.
+    ///
+    /// Ohne Frist bliebe der Aufrufer hängen, wenn gar keine Uhr gekoppelt ist
+    /// oder die Verbindung nicht zustande kommt.
+    func ersteRundeAbwarten(hoechstens sekunden: Double = 3) async {
+        let frist = Date().addingTimeInterval(sekunden)
+        while !ersteRundeErledigt, Date() < frist {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
     }
 
     // MARK: - Melden
@@ -165,8 +192,13 @@ final class Uhrensync: NSObject {
         let context = ModelContext(Datenspeicher.container)
         let alle = (try? context.fetch(FetchDescriptor<Eintrag>())) ?? []
 
+        // Neueste Löschvermerke zuerst: Muss das Paket später kleiner werden,
+        // fällt das Älteste weg – und das ist drüben mit der größten
+        // Wahrscheinlichkeit längst angekommen.
         var paket: [String: Any] = [
-            Feld.geloescht: Array(grabsteine().keys).sorted()
+            Feld.geloescht: grabsteine()
+                .sorted { $0.value > $1.value }
+                .map(\.key)
         ]
 
         #if os(watchOS)
@@ -200,17 +232,21 @@ final class Uhrensync: NSObject {
 
         // Und die fertige Serie, die die Uhr selbst nicht rechnen kann.
         let summen = Statistik.summenProTag(alle)
-        let stand = Statistik.streakStand(
-            summen: summen,
-            plan: Zielplan((try? context.fetch(FetchDescriptor<Zielwert>())) ?? [])
-        )
+        let plan = Zielplan((try? context.fetch(FetchDescriptor<Zielwert>())) ?? [])
+        let stand = Statistik.streakStand(summen: summen, plan: plan)
+        // Ohne den heutigen Tag: `aktuell` zählt ihn mit, sobald das Ziel
+        // steht. Die Uhr zählt ab `serieBisTag` selbst weiter – bekäme sie
+        // heute schon mitgeliefert, zählte sie ihn ein zweites Mal, sobald das
+        // iPhone einen Tag lang nicht mehr gemeldet hat.
+        let heuteBeginn = Calendar.current.startOfDay(for: Date())
+        let heuteGeschafft = (summen[heuteBeginn] ?? 0) >= Double(plan.ziel(am: heuteBeginn))
+
         paket[Feld.serie] = [
-            Feld.serieTage: stand.aktuell,
+            Feld.serieTage: stand.aktuell - (heuteGeschafft ? 1 : 0),
             Feld.serieSchutz: stand.schutzGenutztGesamt,
-            // Gerechnet wird nur über abgeschlossene Tage, der Stand gilt also
-            // bis gestern. Die Uhr zählt selbst weiter, siehe `Uhrenserie`.
-            Feld.serieBisTag: Calendar.current.startOfDay(for: Date())
-                .timeIntervalSince1970
+            // Bis hierher ist alles eingerechnet – ab diesem Tag zählt die Uhr
+            // selbst weiter, siehe `Statistik.serieLautPhone`.
+            Feld.serieBisTag: heuteBeginn.timeIntervalSince1970
         ] as [String: Any]
         #endif
 
@@ -280,6 +316,7 @@ final class Uhrensync: NSObject {
     private func hinterlegen(_ paket: [String: Any], ueber sitzung: WCSession) {
         var versuch = paket
         var eintraege = paket[Feld.eintraege] as? [[String: Any]] ?? []
+        var geloescht = paket[Feld.geloescht] as? [String] ?? []
 
         while true {
             do {
@@ -287,18 +324,25 @@ final class Uhrensync: NSObject {
                 return
             } catch {
                 let zuGross = (error as? WCError)?.code == .payloadTooLarge
-                // Kürzen kann nur helfen, solange es etwas zu kürzen gibt.
-                guard zuGross, eintraege.count > 1 else {
+                guard zuGross, eintraege.count + geloescht.count > 2 else {
                     #if DEBUG
                     print("Uhrensync: Stand konnte nicht hinterlegt werden – \(error)")
                     #endif
                     return
                 }
-                // Die neuesten behalten: Was hier wegfällt, ist das Älteste –
-                // und das liegt drüben mit der größten Wahrscheinlichkeit
-                // längst. Der nächste Stand holt den Rest nach.
-                eintraege = Array(eintraege.suffix(eintraege.count / 2))
-                versuch[Feld.eintraege] = eintraege
+
+                // Erst die Einträge, dann die Löschvermerke: Ein fehlender
+                // Eintrag kommt im nächsten Stand nach, ein fehlender
+                // Löschvermerk lässt drüben so lange etwas stehen, das weg
+                // soll. Beide Listen sind neueste zuerst sortiert, gekürzt
+                // wird also am alten Ende.
+                if eintraege.count > 1 {
+                    eintraege = Array(eintraege.suffix(eintraege.count / 2))
+                    versuch[Feld.eintraege] = eintraege
+                } else {
+                    geloescht = Array(geloescht.prefix(max(geloescht.count / 2, 1)))
+                    versuch[Feld.geloescht] = geloescht
+                }
             }
         }
     }

@@ -56,6 +56,69 @@ enum Gesundheit {
         try? await speicher.save(probe)
     }
 
+    /// Über so viele Tage wird nachgetragen. Weiter zurück lohnt nicht: Was
+    /// älter ist, war entweder längst da oder ist es nie geworden.
+    private static let nachtragTage = 7
+
+    /// Läuft gerade schon ein Nachtragen? Zwei gleichzeitige Durchgänge würden
+    /// sich gegenseitig nicht sehen und alles doppelt schreiben.
+    private static var traegtNach = false
+
+    /// Trägt in Health nach, was dort fehlt.
+    ///
+    /// **Warum es das braucht:** In Health schreibt nur der Bildschirm, auf dem
+    /// man tippt. Einträge von der Uhr kommen aber über den Abgleich herein,
+    /// und der Widget-Knopf schreibt direkt in die Datenbank – beide landeten
+    /// nie in Health. Gelöscht wurde dort umgekehrt sehr wohl. Health lief
+    /// damit dauerhaft hinter der App her, ohne dass es je aufgefallen wäre.
+    static func nachtragen(_ eintraege: [Eintrag]) async {
+        guard darfSchreiben, !traegtNach else { return }
+        traegtNach = true
+        defer { traegtNach = false }
+
+        let grenze = Calendar.current.date(
+            byAdding: .day, value: -nachtragTage, to: Date()
+        ) ?? .distantPast
+
+        let abfrage = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(
+                type: wasserTyp,
+                predicate: NSCompoundPredicate(andPredicateWithSubpredicates: [
+                    HKQuery.predicateForSamples(withStart: grenze, end: nil),
+                    HKQuery.predicateForObjects(from: HKSource.default())
+                ])
+            )],
+            sortDescriptors: []
+        )
+        guard let vorhanden = try? await abfrage.result(for: speicher) else { return }
+
+        let einheit = HKUnit.literUnit(with: .milli)
+        let kennungen = Set(vorhanden.compactMap { $0.metadata?[kennungSchluessel] as? String })
+        // Proben aus der Zeit vor der Kennung erkennt man nur am Inhalt. Hier
+        // ist das vertretbar: Es wird nichts gelöscht, sondern nur entschieden,
+        // ob noch etwas fehlt. Im Zweifel schreiben wir einmal zu wenig statt
+        // ein Doppel in fremde Gesundheitsdaten.
+        let ohneKennung = Set(vorhanden
+            .filter { $0.metadata?[kennungSchluessel] == nil }
+            .map { inhaltsSchluessel($0.quantity.doubleValue(for: einheit), $0.startDate) })
+
+        for eintrag in eintraege where eintrag.zeitpunkt >= grenze && eintrag.wirksameML > 0 {
+            guard !kennungen.contains(eintrag.kennung),
+                  !ohneKennung.contains(inhaltsSchluessel(eintrag.wirksameML, eintrag.zeitpunkt))
+            else { continue }
+
+            await schreiben(
+                wirksameML: eintrag.wirksameML,
+                zeitpunkt: eintrag.zeitpunkt,
+                kennung: eintrag.kennung
+            )
+        }
+    }
+
+    private static func inhaltsSchluessel(_ ml: Double, _ zeitpunkt: Date) -> String {
+        "\(Int(zeitpunkt.timeIntervalSince1970))|\(Int(ml.rounded()))"
+    }
+
     /// Nimmt einen Eintrag in Health wieder zurück.
     ///
     /// Health erlaubt jeder App, ihre **eigenen** Einträge zu löschen – fremde

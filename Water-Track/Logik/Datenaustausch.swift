@@ -80,6 +80,17 @@ enum Datenaustausch {
         var haeufigkeit: [String: Int] = [:]
 
         for datensatz in sicherung.eintraege {
+            // Was hier hereinkommt, hat niemand von uns getippt: Die Datei
+            // kann aus einer anderen Fassung stammen, unterwegs beschädigt
+            // oder von Hand verändert worden sein. Ein einziger Eintrag über
+            // 500.000 ml verzöge Ring, Statistik und sämtliche Erfolge
+            // dauerhaft – und niemand fände je die Ursache.
+            guard Menge.istGueltig(datensatz.mengeML),
+                  datensatz.zeitpunkt <= Date().addingTimeInterval(60) else {
+                uebersprungen += 1
+                continue
+            }
+
             var schluessel = datensatz.kennung ?? ersatzKennung(datensatz)
             if datensatz.kennung == nil {
                 let nummer = (haeufigkeit[schluessel] ?? 0) + 1
@@ -110,7 +121,10 @@ enum Datenaustausch {
         var bekannteZielTage = Set(vorhandeneZiele.map { Calendar.current.startOfDay(for: $0.abDatum) })
         for ziel in sicherung.ziele {
             let tag = Calendar.current.startOfDay(for: ziel.abDatum)
-            guard !bekannteZielTage.contains(tag) else { continue }
+            // Aus demselben Grund wie oben geprüft – und hier wiegt es
+            // schwerer: An einem Ziel von 0 ml wäre jeder Tag der Vergangenheit
+            // rückwirkend "geschafft", samt Serie und Erfolgen.
+            guard Zielplan.gueltig(ziel.zielML), !bekannteZielTage.contains(tag) else { continue }
             bekannteZielTage.insert(tag)
             context.insert(Zielwert(abDatum: tag, zielML: ziel.zielML))
         }

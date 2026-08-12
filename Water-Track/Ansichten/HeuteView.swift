@@ -564,6 +564,13 @@ struct HeuteView: View {
             startFastGeschafft: liveStartFast,
             schnellmengen: Statistik.haeufigsteMengen(alleEintraege, anzahl: 2)
         )
+
+        // Und nachtragen, was in Health fehlt: Einträge von der Uhr kommen
+        // über den Abgleich herein, der Widget-Knopf schreibt direkt in die
+        // Datenbank – beide gehen an Health vorbei.
+        if healthAn {
+            await Gesundheit.nachtragen(alleEintraege)
+        }
     }
 }
 

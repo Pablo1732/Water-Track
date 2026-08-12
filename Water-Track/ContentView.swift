@@ -97,11 +97,21 @@ struct ContentView: View {
             SerieVerlorenView(tage: verlust.tage, mitUhr: verlust.mitUhr)
         }
         .task {
-            schutzPruefen(stand)
-            seriePruefen(stand)
-            // Hier liegt der Serienstand ohnehin schon vor – ihn ablegen,
-            // damit das Widget ihn nicht selbst ausrechnen muss.
-            Datenspeicher.serieMerken(stand.aktuell)
+            // **Erst den Abgleich abwarten.** Was die Uhr gestern Abend ohne
+            // Telefon aufgenommen hat, ist beim Start noch nicht da – und ohne
+            // diese Zeilen liefe die Prüfung darauf los und meldete eine
+            // gerissene Serie, die es nie gab. Der Bildschirm dazu lässt sich
+            // nicht zurücknehmen.
+            await Uhrensync.shared.ersteRundeAbwarten()
+
+            // Danach frisch nachsehen: Der Stand von oben stammt vom Aufbau
+            // der Ansicht und kennt die eben eingetroffenen Einträge nicht.
+            let frisch = standJetzt()
+            schutzPruefen(frisch)
+            seriePruefen(frisch)
+            // Den Serienstand ablegen, damit das Widget ihn nicht selbst
+            // ausrechnen muss.
+            Datenspeicher.serieMerken(frisch.aktuell)
         }
         .onChange(of: stand.aktuell) { _, neu in
             seriePruefen(stand)
@@ -111,6 +121,21 @@ struct ContentView: View {
         // prüfen, sobald sich eine neue Rettung ergibt (z. B. nach einem
         // Import oder um Mitternacht).
         .onChange(of: stand.letzterGeretteterTag) { _, _ in schutzPruefen(stand) }
+    }
+
+    /// Der Serienstand, direkt aus der Datenbank statt aus dem Ansichtsstand.
+    ///
+    /// `@Query` liefert, was beim Aufbau der Ansicht galt. Nach einem Abgleich
+    /// ist das überholt, und genau darauf darf keine Entscheidung fußen, die
+    /// dem Nutzer etwas Falsches anzeigt.
+    private func standJetzt() -> StreakStand {
+        let context = ModelContext(Datenspeicher.container)
+        let eintraege = (try? context.fetch(FetchDescriptor<Eintrag>())) ?? []
+        let ziele = (try? context.fetch(FetchDescriptor<Zielwert>())) ?? []
+        return Statistik.streakStand(
+            summen: Statistik.summenProTag(eintraege),
+            plan: Zielplan(ziele)
+        )
     }
 
     /// Ist die Serie seit dem letzten Blick gerissen?

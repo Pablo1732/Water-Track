@@ -198,7 +198,7 @@ enum Statistik {
         let heute = kalender.startOfDay(for: Date())
         var tag = kalender.startOfDay(for: gemeldet.abgeschlossenBis)
 
-        // Nur abgeschlossene Tage – der heutige zählt noch nirgends mit.
+        // Die abgeschlossenen Tage, über die das iPhone noch nichts wusste.
         while tag < heute {
             guard erreicht(tag, summen: summen, plan: plan) else {
                 sicher = false
@@ -207,6 +207,13 @@ enum Statistik {
             tage += 1
             guard let naechster = kalender.date(byAdding: .day, value: 1, to: tag) else { break }
             tag = naechster
+        }
+
+        // Und heute, genau wie am Telefon: Der Tag zählt mit, sobald das Ziel
+        // steht. Nur wenn davor schon eine Lücke klafft, bleibt er weg – auf
+        // eine unsichere Zahl noch etwas draufzurechnen macht sie nicht besser.
+        if sicher, erreicht(heute, summen: summen, plan: plan) {
+            tage += 1
         }
 
         return (tage, gemeldet.schutzGenutzt, sicher)

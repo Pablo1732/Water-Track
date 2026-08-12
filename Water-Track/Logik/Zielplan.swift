@@ -8,6 +8,15 @@ struct Zielplan {
 
     static let standard = 2000
 
+    /// In diesem Rahmen bewegt sich ein Tagesziel.
+    ///
+    /// Dieselben Grenzen, die auch der Regler in den Einstellungen hat. Nötig
+    /// als eigene Prüfung, weil Ziele nicht nur von dort kommen: Beim Import
+    /// einer Sicherung ist völlig offen, was in der Datei steht.
+    static let bereich = 500...6000
+
+    static func gueltig(_ zielML: Int) -> Bool { bereich.contains(zielML) }
+
     /// Alle Änderungen, aufsteigend nach Datum sortiert.
     private let punkte: [(ab: Date, ziel: Int)]
 

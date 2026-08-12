@@ -2,6 +2,32 @@
 
 Nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.1.1] – 2026-08-12
+
+Aus einer Durchsicht der gesamten App – jede Stelle, die löscht, und jede Zahl,
+die angezeigt wird.
+
+### Behoben
+
+- **„Deine Serie ist gerissen" konnte fälschlich erscheinen.** Der Bildschirm
+  lief los, bevor die Uhr ihre Einträge abliefern konnte: Wer abends ohne
+  Telefon getrunken hat, bekam am nächsten Morgen eine gerissene Serie gezeigt,
+  die es nie gab. Jetzt wird erst der Abgleich abgewartet.
+- **Einträge von der Uhr und vom Widget landeten nie in Apple Health.** Dorthin
+  schrieb nur der Bildschirm, auf dem man tippt – gelöscht wurde in Health
+  umgekehrt sehr wohl. Was fehlt, wird jetzt beim Öffnen nachgetragen.
+- **Die Serie auf der Uhr hätte einen Tag doppelt zählen können**, wenn das
+  iPhone einen Tag lang nicht erreichbar war.
+- **Eine Sicherungsdatei wurde ungeprüft eingelesen.** Eine beschädigte oder von
+  Hand veränderte Datei konnte unmögliche Mengen und Ziele in die Datenbank
+  legen – ein Ziel von 0 ml hätte rückwirkend jeden Tag als geschafft gewertet.
+- **Der Ziel-Verlauf ließ sich vollständig leeren.** Danach galten rückwirkend
+  die voreingestellten 2.000 ml, und jeder vergangene Tag wurde neu bewertet.
+  Das letzte Ziel bleibt jetzt stehen.
+- Ein Stand, der auch nach dem Verkleinern nicht durchpasst, konnte die
+  Löschvermerke nicht mehr abwerfen – nach „Alle Daten löschen" mit langer
+  Historie wäre der Uhr-Bestand stehen geblieben.
+
 ## [1.1.0] – 2026-08-12
 
 Der Abgleich zwischen iPhone und Uhr ist neu aufgeteilt. Vorher hielten beide
