@@ -497,7 +497,12 @@ struct HeuteView: View {
                         }
                     }
                 }
-                .onDelete(perform: loeschen)
+                // Ausdrücklich gegen **die gezeigte** Liste aufgelöst, nicht
+                // gegen eine neu berechnete: Zwischen dem Zeichnen und dem
+                // Wischen kann ein Eintrag von der Uhr hereinkommen. Die
+                // Position zeigte dann auf einen anderen – und gelöscht würde
+                // etwas, das niemand angefasst hat.
+                .onDelete { loeschen($0, aus: eintraegeAmTag) }
             }
         } header: {
             HStack {
@@ -559,9 +564,10 @@ struct HeuteView: View {
         }
     }
 
-    private func loeschen(_ positionen: IndexSet) {
-        let amTag = eintraege(am: tag)
-        let zuLoeschen = positionen.map { amTag[$0] }
+    private func loeschen(_ positionen: IndexSet, aus liste: [Eintrag]) {
+        // Positionen, die es nicht mehr gibt, fallen weg statt abzustürzen.
+        let zuLoeschen = positionen.compactMap { liste.indices.contains($0) ? liste[$0] : nil }
+        guard !zuLoeschen.isEmpty else { return }
 
         // Vor dem Löschen melden – danach fehlen die Angaben, aus denen die
         // Uhr erkennt, welcher Eintrag gemeint ist.

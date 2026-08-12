@@ -175,9 +175,11 @@ struct Water_Track_WidgetEntryView: View {
         VStack(spacing: 6) {
             Image(systemName: "drop.fill")
                 .foregroundStyle(.blue)
-            Text("App Group fehlt")
+            // Steht auf dem Sperrbildschirm eines fremden Menschen: Was er
+            // tun kann, nicht was der Entwickler falsch gemacht hat.
+            Text("Keine Daten")
                 .font(.caption.bold())
-            Text("In Xcode bei beiden Targets eintragen.")
+            Text("App einmal öffnen")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

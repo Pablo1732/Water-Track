@@ -412,8 +412,13 @@ struct ContentView: View {
                         .foregroundStyle(.secondary)
                 }
             } else {
+                // Einmal festhalten, was gezeigt wird: Genau diese Liste muss
+                // das Wischen später auflösen. Wird sie im Löschen neu
+                // berechnet und ist inzwischen etwas vom iPhone eingetroffen,
+                // zeigt die Position auf einen anderen Eintrag.
+                let gezeigte = heutigeEintraege
                 List {
-                    ForEach(heutigeEintraege) { eintrag in
+                    ForEach(gezeigte) { eintrag in
                         HStack(spacing: 8) {
                             Image(systemName: eintrag.typ.symbol)
                                 .foregroundStyle(eintrag.typ.farbe)
@@ -429,7 +434,7 @@ struct ContentView: View {
                             Spacer()
                         }
                     }
-                    .onDelete(perform: loeschen)
+                    .onDelete { loeschen($0, aus: gezeigte) }
                 }
             }
         }
@@ -556,8 +561,9 @@ struct ContentView: View {
         kroneZeit = Date().timeIntervalSinceReferenceDate
     }
 
-    private func loeschen(_ positionen: IndexSet) {
-        let zuLoeschen = positionen.map { heutigeEintraege[$0] }
+    private func loeschen(_ positionen: IndexSet, aus liste: [Eintrag]) {
+        let zuLoeschen = positionen.compactMap { liste.indices.contains($0) ? liste[$0] : nil }
+        guard !zuLoeschen.isEmpty else { return }
 
         // Vor dem Löschen melden – danach fehlen die Angaben, aus denen das
         // iPhone erkennt, welcher Eintrag gemeint ist. Die Warteschlange des

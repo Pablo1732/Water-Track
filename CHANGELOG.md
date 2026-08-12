@@ -2,6 +2,26 @@
 
 Nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.1.3] – 2026-08-12
+
+Dritte Durchsicht, Datei für Datei.
+
+### Behoben
+
+- **Wischen zum Löschen konnte den falschen Eintrag treffen.** Die Position
+  wurde gegen eine neu berechnete Liste aufgelöst – kam in diesem Moment ein
+  Eintrag von der Uhr an, verschob sich alles um eins. Jetzt zählt genau die
+  Liste, die auf dem Bildschirm stand. Gilt für iPhone und Uhr.
+- Dasselbe im Ziel-Verlauf, dort zusätzlich mit Absturzgefahr, wenn die Zeile
+  zwischenzeitlich verschwunden war.
+- **Entwickler-Meldungen standen in der fertigen App**: Die Health-Fehlermeldung
+  verwies auf Xcode, das Widget auf fehlende Einstellungen im Projekt. Beide
+  sagen jetzt, was man selbst tun kann.
+- **Der Health-Schalter blieb an, wenn du den Zugriff später entziehst.** Die App
+  schrieb dann stillschweigend nichts mehr. Sie merkt es jetzt und sagt es.
+- Die Import-Meldung zählte unbrauchbare Einträge als „waren schon vorhanden".
+  Beides wird jetzt getrennt genannt.
+
 ## [1.1.2] – 2026-08-12
 
 Aus einer zweiten Durchsicht, diesmal entlang der Situationen, in denen die App

@@ -419,7 +419,9 @@ struct HealthEinstellungen: View {
                             let erlaubt = await Gesundheit.berechtigungAnfragen()
                             if !erlaubt {
                                 healthAn = false
-                                meldung = "Health hat den Zugriff nicht erlaubt. Prüfe, ob in Xcode unter „Signing & Capabilities“ die Capability HealthKit hinzugefügt ist."
+                                meldung = Gesundheit.verfuegbar
+                                    ? "Health hat den Zugriff nicht erlaubt. Du kannst ihn in der Health-App unter „Profil → Apps“ nachträglich erteilen."
+                                    : "Auf diesem Gerät gibt es kein Apple Health."
                             }
                         }
                     }
@@ -429,6 +431,16 @@ struct HealthEinstellungen: View {
         }
         .navigationTitle("Apple Health")
         .navigationBarTitleDisplayMode(.inline)
+        // Die Erlaubnis lässt sich in der Health-App jederzeit wieder
+        // entziehen, ohne dass diese App etwas davon mitbekäme. Der Schalter
+        // stünde dann weiter auf "an" und schriebe stillschweigend nichts
+        // mehr – schlimmer als aus, weil man sich darauf verlässt.
+        .task {
+            if healthAn, !Gesundheit.darfSchreiben {
+                healthAn = false
+                meldung = "Health nimmt gerade nichts mehr an. In der Health-App unter „Profil → Apps“ lässt sich der Zugriff wieder erlauben."
+            }
+        }
         .hinweis($meldung)
     }
 }
@@ -597,7 +609,17 @@ struct DatenEinstellungen: View {
         Datenspeicher.widgetAktualisieren()
         // Das Eingelesene gleich an die Uhr weiterreichen.
         Uhrensync.shared.standMelden()
-        meldung = "\(ergebnisse.neu) Einträge importiert, \(ergebnisse.uebersprungen) waren schon vorhanden."
+        // Unbrauchbares getrennt nennen: "war schon vorhanden" wäre eine
+        // andere Aussage als "stand Unsinn drin", und wer eine kaputte Datei
+        // einliest, soll das erfahren statt sich über fehlende Tage zu wundern.
+        var text = "\(ergebnisse.neu) Einträge importiert"
+        if ergebnisse.uebersprungen > 0 {
+            text += ", \(ergebnisse.uebersprungen) waren schon vorhanden"
+        }
+        if ergebnisse.unbrauchbar > 0 {
+            text += ", \(ergebnisse.unbrauchbar) unbrauchbar und übersprungen"
+        }
+        meldung = text + "."
     }
 
     private func allesLoeschen() {
@@ -716,8 +738,13 @@ struct ZielVerlaufView: View {
                     // Erfolge inbegriffen.
                     guard zielwerte.count - positionen.count >= 1 else { return }
 
-                    for position in positionen {
-                        context.delete(zielwerte[position])
+                    // Über die Indizes abgesichert: Kommt zwischen Zeichnen
+                    // und Wischen etwas dazwischen, fällt die Position weg,
+                    // statt die App abstürzen zu lassen.
+                    for wert in positionen.compactMap({
+                        zielwerte.indices.contains($0) ? zielwerte[$0] : nil
+                    }) {
+                        context.delete(wert)
                     }
                     try? context.save()
                     Datenspeicher.widgetAktualisieren()

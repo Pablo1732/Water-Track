@@ -59,7 +59,7 @@ enum Datenaustausch {
         vorhandeneEintraege: [Eintrag],
         vorhandeneZiele: [Zielwert],
         context: ModelContext
-    ) -> (neu: Int, uebersprungen: Int)? {
+    ) -> (neu: Int, uebersprungen: Int, unbrauchbar: Int)? {
 
         let dekodierer = JSONDecoder()
         dekodierer.dateDecodingStrategy = .iso8601
@@ -72,6 +72,7 @@ enum Datenaustausch {
         var bekannt = Set(vorhandeneEintraege.map { $0.kennung })
         var neu = 0
         var uebersprungen = 0
+        var unbrauchbar = 0
 
         // Zählt mit, wie oft ein Ersatz-Schlüssel in dieser Datei schon
         // vorkam. Zwei echte Einträge derselben Sekunde ergeben denselben
@@ -87,7 +88,7 @@ enum Datenaustausch {
             // dauerhaft – und niemand fände je die Ursache.
             guard Menge.istGueltig(datensatz.mengeML),
                   datensatz.zeitpunkt <= Date().addingTimeInterval(60) else {
-                uebersprungen += 1
+                unbrauchbar += 1
                 continue
             }
 
@@ -124,7 +125,11 @@ enum Datenaustausch {
             // Aus demselben Grund wie oben geprüft – und hier wiegt es
             // schwerer: An einem Ziel von 0 ml wäre jeder Tag der Vergangenheit
             // rückwirkend "geschafft", samt Serie und Erfolgen.
-            guard Zielplan.gueltig(ziel.zielML), !bekannteZielTage.contains(tag) else { continue }
+            guard Zielplan.gueltig(ziel.zielML) else {
+                unbrauchbar += 1
+                continue
+            }
+            guard !bekannteZielTage.contains(tag) else { continue }
             bekannteZielTage.insert(tag)
             context.insert(Zielwert(abDatum: tag, zielML: ziel.zielML))
         }
@@ -133,7 +138,7 @@ enum Datenaustausch {
         // vertrauen: Hier hängt ein ganzer Datenbestand dran.
         try? context.save()
 
-        return (neu, uebersprungen)
+        return (neu, uebersprungen, unbrauchbar)
     }
 
     /// Eine Kennung für Einträge aus einer Sicherung der Fassung 1.
