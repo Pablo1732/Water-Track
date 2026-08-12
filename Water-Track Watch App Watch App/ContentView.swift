@@ -191,6 +191,16 @@ struct ContentView: View {
             )
 
             VStack(spacing: abstand) {
+                // Ohne Datenbank nimmt die Uhr nichts an. Das muss dastehen –
+                // sonst tippt man weiter und wundert sich später über die
+                // Lücke im Telefon.
+                if Datenspeicher.notbetrieb {
+                    Text("Daten nicht erreichbar – App neu starten")
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                        .multilineTextAlignment(.center)
+                }
+
                 // Der Kreis zeichnet sich etwas kleiner, behält aber seinen
                 // vollen Platz. Dadurch bleibt sein Mittelpunkt berechenbar –
                 // er schrumpft nach innen, statt nach oben zu rutschen. Die

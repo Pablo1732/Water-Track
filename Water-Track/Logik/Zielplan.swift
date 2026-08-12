@@ -32,11 +32,20 @@ struct Zielplan {
     /// sonst würden alte Einträge plötzlich am Standardwert gemessen.
     func ziel(am tag: Date) -> Int {
         let stichtag = Calendar.current.startOfDay(for: tag)
-        var ergebnis = punkte.first?.ziel ?? Zielplan.standard
-        for punkt in punkte where punkt.ab <= stichtag {
-            ergebnis = punkt.ziel
+        guard let erster = punkte.first else { return Zielplan.standard }
+        guard erster.ab <= stichtag else { return erster.ziel }
+
+        // Binär gesucht statt durchgezählt: Diese Frage stellt die Serie für
+        // **jeden** Tag der Historie neu. Bei drei Jahren und vielen
+        // Ziel-Änderungen wären das sonst Hunderttausende Schritte pro
+        // Bildaufbau – und die Liste läuft ohnehin sortiert vor.
+        var links = 0
+        var rechts = punkte.count - 1
+        while links < rechts {
+            let mitte = (links + rechts + 1) / 2
+            if punkte[mitte].ab <= stichtag { links = mitte } else { rechts = mitte - 1 }
         }
-        return ergebnis
+        return punkte[links].ziel
     }
 
     /// Das Ziel, das heute gilt.

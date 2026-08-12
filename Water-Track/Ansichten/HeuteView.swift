@@ -48,6 +48,14 @@ struct HeuteView: View {
     /// Der Tag, der gerade im Ring steht. Wird vom Blättern gesetzt.
     @State private var sichtbarerTag: Date = Calendar.current.startOfDay(for: Date())
 
+    /// Der heutige Tag, wie die Ansicht ihn kennt.
+    ///
+    /// Muss ein Zustand sein, kein `Date()` bei jedem Zugriff: Wer die App über
+    /// Mitternacht offen liegen lässt, sähe sonst weiter den Ring von gestern,
+    /// und ein Eintrag landete am falschen Tag. SwiftUI zeichnet von sich aus
+    /// nichts neu, bloß weil die Uhr weiterläuft.
+    @State private var heuteStand: Date = Calendar.current.startOfDay(for: Date())
+
     /// Nach welchen Seiten die Getränke-Liste noch weitergeht.
     @State private var getraenkeRand = Randverlauf()
 
@@ -55,7 +63,7 @@ struct HeuteView: View {
     private var typ: Getraenk { Getraenk(rawValue: typRaw) ?? .wasser }
     private var plan: Zielplan { Zielplan(zielwerte) }
 
-    private var heute: Date { Calendar.current.startOfDay(for: Date()) }
+    private var heute: Date { heuteStand }
 
     private var tag: Date { sichtbarerTag }
 
@@ -114,6 +122,7 @@ struct HeuteView: View {
 
         NavigationStack {
             List {
+                if Datenspeicher.notbetrieb { notbetriebHinweis }
                 titelZeile(stand)
                 ringAbschnitt(summen)
                 getraenkeAuswahl
@@ -160,8 +169,35 @@ struct HeuteView: View {
                 // und den eigenen Stand hinterlegen.
                 Uhrensync.shared.abgleichen()
             }
+            // Wacht über den Tageswechsel: schläft bis kurz nach Mitternacht
+            // und schaltet dann weiter. Ohne das bliebe eine App, die über
+            // Nacht offen liegt, auf dem gestrigen Tag stehen.
+            .task(id: heuteStand) {
+                let naechster = Calendar.current.startOfDay(
+                    for: heuteStand.addingTimeInterval(36 * 60 * 60)
+                )
+                let warten = naechster.timeIntervalSinceNow + 2
+                guard warten > 0 else { return }
+                try? await Task.sleep(for: .seconds(warten))
+                guard !Task.isCancelled else { return }
+
+                let jetztHeute = Calendar.current.startOfDay(for: Date())
+                // Mitgeblättert wird nur, wer auf "heute" stand – wer gerade
+                // die Vergangenheit ansieht, soll nicht wegspringen.
+                if sichtbarerTag == heuteStand { sichtbarerTag = jetztHeute }
+                heuteStand = jetztHeute
+                await hinweiseAktualisieren()
+            }
             .onChange(of: phase) { _, neu in
                 guard neu == .active else { return }
+                // Aus dem Hintergrund zurück kann ein neuer Tag angefangen
+                // haben – der Wecker oben schläft dabei nicht zuverlässig zu
+                // Ende, das System hält ihn an.
+                let jetztHeute = Calendar.current.startOfDay(for: Date())
+                if jetztHeute != heuteStand {
+                    if sichtbarerTag == heuteStand { sichtbarerTag = jetztHeute }
+                    heuteStand = jetztHeute
+                }
                 Task { await hinweiseAktualisieren() }
                 // Auch beim Zurückkehren aus dem Hintergrund – sonst steht
                 // hier noch der Stand von vorhin, obwohl die Uhr längst
@@ -182,6 +218,27 @@ struct HeuteView: View {
     }
 
     // MARK: - Die einzelnen Abschnitte
+
+    /// Steht ganz oben, wenn die Datenbank nicht aufgegangen ist.
+    ///
+    /// Ohne diesen Hinweis sähe die App aus wie frisch installiert – und wer
+    /// dann eintippt, verliert es beim Beenden wieder.
+    private var notbetriebHinweis: some View {
+        Section {
+            Label {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Deine Daten sind gerade nicht erreichbar")
+                        .font(.subheadline.weight(.semibold))
+                    Text("Was du jetzt einträgst, wird nicht gespeichert. Starte die App neu. Bleibt es dabei, hilft oft, Speicherplatz freizumachen.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+            }
+        }
+    }
 
     private var kopfVerlauf: some View {
         let hintergrund = Color(.systemGroupedBackground)

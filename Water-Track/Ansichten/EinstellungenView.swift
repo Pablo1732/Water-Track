@@ -607,6 +607,11 @@ struct DatenEinstellungen: View {
         // denn dabei wird nur ergänzt und nie blind entfernt.
         Uhrensync.shared.loeschungSenden(alleEintraege)
 
+        // Und ausdrücklich vermerken, dass hier alles weggeräumt wurde. Die
+        // Grabsteine oben decken nur ab, was dieses Gerät kennt – ein Eintrag,
+        // den die Uhr noch nicht abgeliefert hat, käme sonst gleich wieder.
+        Uhrensync.shared.zuruecksetzenMerken()
+
         // **Vor** dem Löschen zurücksetzen, nicht danach.
         //
         // Sobald die Einträge verschwinden, meldet SwiftData das an die

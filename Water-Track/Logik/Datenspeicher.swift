@@ -29,6 +29,14 @@ enum Datenspeicher {
     /// Die Datenbank. Wird beim ersten Zugriff einmal aufgebaut.
     static let container: ModelContainer = erzeugen()
 
+    /// Läuft die App gerade ohne ihre echte Datenbank?
+    ///
+    /// Dann steht sie leer da und nimmt nichts dauerhaft an. Die Oberfläche
+    /// sagt das ausdrücklich – siehe `HeuteView`. Alles andere wäre schlimmer
+    /// als ein Absturz: Der Nutzer sähe eine leere App, würde neu eintragen,
+    /// und beim nächsten Start stünde wieder der alte Stand da, ohne das Neue.
+    private(set) static var notbetrieb = false
+
     private static func erzeugen() -> ModelContainer {
         let schema = Schema([Eintrag.self, Zielwert.self])
 
@@ -43,7 +51,24 @@ enum Datenspeicher {
             }
         }
 
-        if let container = try? ModelContainer(for: schema) {
+        // Ohne gemeinsamen Ordner: die Datenbank am üblichen Ort. Das ist der
+        // Zustand vor der App Group – Widgets sehen dann nichts, die App
+        // selbst arbeitet aber vollständig.
+        if gemeinsamerOrdner == nil, let container = try? ModelContainer(for: schema) {
+            return container
+        }
+
+        // Der Ordner ist da, die Datei geht trotzdem nicht auf: voller
+        // Speicher, beschädigte Datei. **Jetzt bloß nicht auf eine andere
+        // Datei ausweichen** – die wäre leer, und was ab dann eingetragen
+        // wird, landete neben dem echten Bestand statt darin.
+        //
+        // Also im Arbeitsspeicher weiterlaufen und das offen sagen. Abstürzen
+        // hilft niemandem: Der Nutzer sieht nur, dass seine App nicht mehr
+        // startet, und kann nicht einmal exportieren.
+        notbetrieb = true
+        let notfall = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        if let container = try? ModelContainer(for: schema, configurations: notfall) {
             return container
         }
         fatalError("Die Datenbank konnte nicht geöffnet werden.")

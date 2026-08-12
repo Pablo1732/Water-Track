@@ -58,6 +58,9 @@ final class Uhrensync: NSObject {
         /// Kennungen, die das iPhone gespeichert hat. Nur damit darf die Uhr
         /// etwas vergessen – siehe `altesVergessen`.
         static let bestaetigt = "bestaetigt"
+        /// Wann zuletzt "Alle Daten löschen" gedrückt wurde. Schickt nur das
+        /// iPhone – siehe `zuruecksetzenMerken`.
+        static let zuruecksetzen = "zuruecksetzen"
         /// Die fertig gerechnete Serie. Schickt nur das iPhone.
         static let serie      = "serie"
         static let serieTage  = "serieTage"
@@ -98,9 +101,18 @@ final class Uhrensync: NSObject {
     /// Wo die Grabsteine liegen, siehe unten.
     private static let grabsteinSchluessel = "geloeschteKennungen"
 
-    /// Wie lange ein Grabstein liegen bleibt. Danach ist die Löschung überall
-    /// angekommen und der Eintrag fällt ohnehin aus dem Zeitfenster.
-    private static let grabsteinAlter: TimeInterval = 45 * 24 * 60 * 60
+    /// Wie lange ein Grabstein liegen bleibt.
+    ///
+    /// **Muss länger sein, als die Uhr etwas mit sich herumtragen kann.** Sie
+    /// behält unbestätigte Einträge unbegrenzt – verfiele der Grabstein
+    /// vorher, käme ein längst gelöschter Eintrag von einer lange nicht
+    /// benutzten Uhr wieder zurück. Früher standen hier 45 Tage, weil die Uhr
+    /// selbst nur 30 vorhielt; das gilt seit 1.1.0 nicht mehr.
+    private static let grabsteinAlter: TimeInterval = 400 * 24 * 60 * 60
+
+    /// Nach oben begrenzt, damit die Liste nicht endlos mitwächst. Die
+    /// neuesten bleiben – die ältesten sind überall angekommen.
+    private static let grabsteineHoechstens = 3000
 
     private static let folgeSchluessel = "standFolge"
 
@@ -164,6 +176,22 @@ final class Uhrensync: NSObject {
     /// abliefern konnte: Wer abends ohne Telefon getrunken hat, bekam morgens
     /// eine gerissene Serie gezeigt, die es nie gab.
     private(set) var ersteRundeErledigt = false
+
+    /// Hält fest, dass gerade alles gelöscht wurde – und ab wann.
+    ///
+    /// **Warum das nicht die Grabsteine erledigen:** Die decken nur ab, was das
+    /// iPhone kannte. Ein Eintrag, den die Uhr noch gar nicht abgeliefert hat,
+    /// steht in keinem davon und käme nach dem Löschen zurück. Für den Nutzer
+    /// sähe das schlicht kaputt aus – er hat gerade "alles löschen" bestätigt.
+    ///
+    /// Der Zeitstempel statt eines Ja/Nein: Die Uhr wirft nur weg, was davor
+    /// entstanden ist. Was sie danach aufnimmt, bleibt ihr.
+    func zuruecksetzenMerken() {
+        Datenspeicher.gemeinsameEinstellungen
+            .set(Date().timeIntervalSince1970, forKey: Self.zuruecksetzenSchluessel)
+    }
+
+    private static let zuruecksetzenSchluessel = "zuruecksetzenStempel"
 
     /// Wartet auf den ersten Abgleich – aber nicht ewig.
     ///
@@ -241,6 +269,13 @@ final class Uhrensync: NSObject {
         let heuteBeginn = Calendar.current.startOfDay(for: Date())
         let heuteGeschafft = (summen[heuteBeginn] ?? 0) >= Double(plan.ziel(am: heuteBeginn))
 
+        // Reist ab jetzt in jedem Stand mit, damit die Uhr es auch dann
+        // erfährt, wenn sie beim Löschen aus war.
+        if let stempel = Datenspeicher.gemeinsameEinstellungen
+            .object(forKey: Self.zuruecksetzenSchluessel) as? Double {
+            paket[Feld.zuruecksetzen] = stempel
+        }
+
         paket[Feld.serie] = [
             Feld.serieTage: stand.aktuell - (heuteGeschafft ? 1 : 0),
             Feld.serieSchutz: stand.schutzGenutztGesamt,
@@ -317,6 +352,7 @@ final class Uhrensync: NSObject {
         var versuch = paket
         var eintraege = paket[Feld.eintraege] as? [[String: Any]] ?? []
         var geloescht = paket[Feld.geloescht] as? [String] ?? []
+        var bestaetigt = paket[Feld.bestaetigt] as? [String] ?? []
 
         while true {
             do {
@@ -324,7 +360,7 @@ final class Uhrensync: NSObject {
                 return
             } catch {
                 let zuGross = (error as? WCError)?.code == .payloadTooLarge
-                guard zuGross, eintraege.count + geloescht.count > 2 else {
+                guard zuGross, eintraege.count + geloescht.count + bestaetigt.count > 3 else {
                     #if DEBUG
                     print("Uhrensync: Stand konnte nicht hinterlegt werden – \(error)")
                     #endif
@@ -336,7 +372,13 @@ final class Uhrensync: NSObject {
                 // Löschvermerk lässt drüben so lange etwas stehen, das weg
                 // soll. Beide Listen sind neueste zuerst sortiert, gekürzt
                 // wird also am alten Ende.
-                if eintraege.count > 1 {
+                // Die Bestätigungsliste zuerst: Fällt davon etwas weg, behält
+                // die Uhr nur ein paar Einträge länger als nötig – das ist von
+                // allem hier die harmloseste Einbuße.
+                if bestaetigt.count > 1 {
+                    bestaetigt = Array(bestaetigt.suffix(bestaetigt.count / 2))
+                    versuch[Feld.bestaetigt] = bestaetigt
+                } else if eintraege.count > 1 {
                     eintraege = Array(eintraege.suffix(eintraege.count / 2))
                     versuch[Feld.eintraege] = eintraege
                 } else {
@@ -530,7 +572,13 @@ final class Uhrensync: NSObject {
         }
 
         #if os(watchOS)
-        // 4. Die fertige Serie übernehmen.
+        // 4. Hat das iPhone alles gelöscht? Dann hier ebenfalls – aber nur,
+        //    was es vor dem Löschen schon gab.
+        if let stempel = paket[Feld.zuruecksetzen] as? Double {
+            geaendert = mitloeschen(bis: stempel, context: context) || geaendert
+        }
+
+        // 5. Die fertige Serie übernehmen.
         if let gemeldet = paket[Feld.serie] as? [String: Any],
            let tage = gemeldet[Feld.serieTage] as? Int,
            let schutz = gemeldet[Feld.serieSchutz] as? Int,
@@ -542,7 +590,7 @@ final class Uhrensync: NSObject {
             )
         }
 
-        // 5. Und erst ganz zum Schluss vergessen, was drüben sicher liegt.
+        // 6. Und erst ganz zum Schluss vergessen, was drüben sicher liegt.
         if let bestaetigt = paket[Feld.bestaetigt] as? [String] {
             geaendert = altesVergessen(Set(bestaetigt), context: context) || geaendert
         }
@@ -601,6 +649,31 @@ final class Uhrensync: NSObject {
     ///
     /// Eine leere Liste bedeutet "keine Auskunft", nicht "habe nichts". Sonst
     /// räumte ein unvollständiges Paket der Uhr den Speicher leer.
+    /// Räumt die Uhr mit leer, wenn am iPhone alles gelöscht wurde.
+    ///
+    /// Nur, was vor dem Löschen entstanden ist – ein Schluck, den man danach
+    /// auf der Uhr einträgt, bleibt. Und nur einmal: Derselbe Stempel wird
+    /// gemerkt, sonst liefe das bei jedem Paket erneut.
+    ///
+    /// Ohne Grabstein, denn es ist keine einzelne Löschung: Das iPhone hat
+    /// seinen Bestand ohnehin schon weggeräumt.
+    private func mitloeschen(bis stempel: Double, context: ModelContext) -> Bool {
+        let speicher = Datenspeicher.gemeinsameEinstellungen
+        let bekannt = speicher.object(forKey: Self.zuruecksetzenSchluessel) as? Double ?? 0
+        guard stempel > bekannt else { return false }
+        speicher.set(stempel, forKey: Self.zuruecksetzenSchluessel)
+
+        let grenze = Date(timeIntervalSince1970: stempel)
+        let alte = ((try? context.fetch(FetchDescriptor<Eintrag>())) ?? [])
+            .filter { $0.zeitpunkt < grenze }
+        guard !alte.isEmpty else { return false }
+
+        for eintrag in alte {
+            context.delete(eintrag)
+        }
+        return true
+    }
+
     private func altesVergessen(_ bestaetigt: Set<String>, context: ModelContext) -> Bool {
         guard !bestaetigt.isEmpty else { return false }
 
@@ -762,10 +835,21 @@ final class Uhrensync: NSObject {
             liste[kennung] = jetzt
         }
 
-        // Alte verfallen lassen, sonst wächst die Liste ewig weiter.
+        // Alte verfallen lassen, sonst wächst die Liste ewig weiter – und
+        // zusätzlich nach Anzahl begrenzen. Wer jahrelang täglich etwas
+        // löscht, käme sonst auf Zehntausende, und die reisen in jedem Paket
+        // mit.
         let grenze = jetzt - Self.grabsteinAlter
-        Datenspeicher.gemeinsameEinstellungen
-            .set(liste.filter { $0.value >= grenze }, forKey: Self.grabsteinSchluessel)
+        let bleibt = liste
+            .filter { $0.value >= grenze }
+            .sorted { $0.value > $1.value }
+            .prefix(Self.grabsteineHoechstens)
+            .map { (schluessel: $0.key, zeit: $0.value) }
+
+        Datenspeicher.gemeinsameEinstellungen.set(
+            Dictionary(uniqueKeysWithValues: bleibt.map { ($0.schluessel, $0.zeit) }),
+            forKey: Self.grabsteinSchluessel
+        )
     }
 
     // MARK: - Umwandeln

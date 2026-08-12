@@ -2,6 +2,39 @@
 
 Nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.1.2] – 2026-08-12
+
+Aus einer zweiten Durchsicht, diesmal entlang der Situationen, in denen die App
+in fremden Händen landet: Uhrwechsel, volle Speicher, Mitternacht, lange
+Auszeiten.
+
+### Behoben
+
+- **Die App stürzte ab, wenn die Datenbank nicht aufging** – etwa bei vollem
+  Speicher. Und der Ersatzweg legte still eine zweite, leere Datenbank an: Man
+  hätte eine leere App gesehen, neu eingetragen, und beim nächsten Start wäre
+  der alte Stand zurück gewesen, ohne das Neue. Jetzt läuft die App weiter und
+  sagt ausdrücklich, dass gerade nichts gespeichert wird.
+- **„Alle Daten löschen" räumte die Uhr nicht vollständig.** Einträge, die sie
+  noch nicht abgeliefert hatte, kamen danach zurück. Jetzt verschwindet auch
+  auf der Uhr alles, was vor dem Löschen entstanden ist – was du danach dort
+  einträgst, bleibt.
+- **Ein gelöschter Eintrag konnte nach Monaten wiederauferstehen.** Die
+  Löschvermerke verfielen nach 45 Tagen, während die Uhr Unbestätigtes seit 1.1.0
+  unbegrenzt aufhebt. Sie halten jetzt über ein Jahr.
+- **Die Erinnerungen konnten sich gegenseitig löschen.** Zwei Neuplanungen
+  gleichzeitig – beim Öffnen und direkt danach ein Eintrag –, und der Rest des
+  Tages blieb still. Sie laufen jetzt nacheinander.
+- **Über Mitternacht blieb die App auf dem gestrigen Tag stehen**, samt Ring und
+  Eintragen. Sie schaltet jetzt selbst um.
+
+### Geändert
+
+- Die Serie rechnet bei langer Historie deutlich schneller – das Tagesziel wird
+  gesucht statt durchgezählt.
+- Ein zu großes Datenpaket wirft zuerst die Bestätigungsliste ab, dann Einträge,
+  zuletzt Löschvermerke – in der Reihenfolge, in der es am wenigsten schadet.
+
 ## [1.1.1] – 2026-08-12
 
 Aus einer Durchsicht der gesamten App – jede Stelle, die löscht, und jede Zahl,

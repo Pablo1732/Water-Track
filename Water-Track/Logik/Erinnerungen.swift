@@ -25,9 +25,49 @@ enum Erinnerungen {
             || status.authorizationStatus == .provisional
     }
 
+    /// Sorgt dafür, dass immer nur eine Neuplanung läuft.
+    ///
+    /// Sie fängt damit an, **alle** wartenden Mitteilungen zu löschen. Laufen
+    /// zwei gleichzeitig – beim Öffnen und gleich danach ein Eintrag –, räumt
+    /// die zweite weg, was die erste eben angelegt hat, und der Rest ihrer
+    /// Planung fehlt. Danach wäre bis zum nächsten Öffnen Ruhe, ohne dass
+    /// jemand wüsste warum.
+    private static let einzeln = Warteschlange()
+
+    private actor Warteschlange {
+        private var laeuft: Task<Void, Never>?
+
+        func anstellen(_ arbeit: @escaping @Sendable () async -> Void) async {
+            let vorherige = laeuft
+            let neue = Task {
+                await vorherige?.value
+                await arbeit()
+            }
+            laeuft = neue
+            await neue.value
+        }
+    }
+
     /// Löscht alle wartenden Erinnerungen und plant die restlichen Kontrollpunkte
     /// des heutigen Tages neu.
     static func neuPlanen(
+        aktiv: Bool,
+        staerke: Erinnerungsstaerke,
+        vonStunde: Int,
+        bisStunde: Int,
+        zielML: Int,
+        getrunkenML: Double
+    ) async {
+        await einzeln.anstellen {
+            await planen(
+                aktiv: aktiv, staerke: staerke,
+                vonStunde: vonStunde, bisStunde: bisStunde,
+                zielML: zielML, getrunkenML: getrunkenML
+            )
+        }
+    }
+
+    private static func planen(
         aktiv: Bool,
         staerke: Erinnerungsstaerke,
         vonStunde: Int,
