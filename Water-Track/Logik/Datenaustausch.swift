@@ -10,13 +10,18 @@ struct Sicherung: Codable {
         let zeitpunkt: Date
         let mengeML: Int
         let typ: String
+        /// Die eigene Kennung des Eintrags. Fehlt in Sicherungen der
+        /// Fassung 1 – dann bleibt es beim Erkennen über den Zeitpunkt.
+        var kennung: String?
     }
     struct ZielDaten: Codable {
         let abDatum: Date
         let zielML: Int
     }
 
-    var version = 1
+    /// 2, seit jeder Eintrag seine eigene Kennung mitbringt. Ältere Dateien
+    /// werden weiterhin gelesen, siehe `importieren`.
+    var version = 2
     var erstellt = Date()
     var eintraege: [EintragDaten] = []
     var ziele: [ZielDaten] = []
@@ -28,7 +33,8 @@ enum Datenaustausch {
     static func exportieren(eintraege: [Eintrag], ziele: [Zielwert]) -> Data? {
         var sicherung = Sicherung()
         sicherung.eintraege = eintraege.map {
-            .init(zeitpunkt: $0.zeitpunkt, mengeML: $0.mengeML, typ: $0.typRaw)
+            .init(zeitpunkt: $0.zeitpunkt, mengeML: $0.mengeML, typ: $0.typRaw,
+                  kennung: $0.kennung)
         }
         sicherung.ziele = ziele.map {
             .init(abDatum: $0.abDatum, zielML: $0.zielML)
@@ -42,9 +48,11 @@ enum Datenaustausch {
 
     /// Liest eine Datei ein und legt fehlende Einträge an.
     ///
-    /// Doppelte werden übersprungen: gleicher Zeitpunkt + gleiche Menge +
-    /// gleiches Getränk gilt als derselbe Eintrag. So kann man dieselbe
-    /// Sicherung zweimal einlesen, ohne alles doppelt zu haben.
+    /// Doppelte werden übersprungen: Maßgeblich ist die Kennung des Eintrags.
+    /// So kann man dieselbe Sicherung zweimal einlesen, ohne alles doppelt zu
+    /// haben – und zwei echte Einträge derselben Sekunde bleiben trotzdem
+    /// beide erhalten. Sicherungen der Fassung 1 haben noch keine Kennung;
+    /// die bekommen eine aus ihrem Inhalt, siehe `ersatzKennung`.
     @discardableResult
     static func importieren(
         daten: Data,
@@ -61,23 +69,35 @@ enum Datenaustausch {
         // Gibt man den Funktionsnamen direkt weiter, verliert Swift die
         // Information, in welchem Zusammenhang sie laufen darf, und warnt.
         // Der kleine Umweg über die geschweiften Klammern behält ihn bei.
-        var bekannt = Set(vorhandeneEintraege.map { kennung($0) })
+        var bekannt = Set(vorhandeneEintraege.map { $0.kennung })
         var neu = 0
         var uebersprungen = 0
 
+        // Zählt mit, wie oft ein Ersatz-Schlüssel in dieser Datei schon
+        // vorkam. Zwei echte Einträge derselben Sekunde ergeben denselben
+        // Ersatz – ohne den Zähler bliebe von ihnen einer auf der Strecke,
+        // und genau das soll nie wieder passieren.
+        var haeufigkeit: [String: Int] = [:]
+
         for datensatz in sicherung.eintraege {
-            let schluessel = kennung(zeitpunkt: datensatz.zeitpunkt,
-                                     mengeML: datensatz.mengeML,
-                                     typ: datensatz.typ)
+            var schluessel = datensatz.kennung ?? ersatzKennung(datensatz)
+            if datensatz.kennung == nil {
+                let nummer = (haeufigkeit[schluessel] ?? 0) + 1
+                haeufigkeit[schluessel] = nummer
+                if nummer > 1 { schluessel += "|\(nummer)" }
+            }
+
             if bekannt.contains(schluessel) {
                 uebersprungen += 1
                 continue
             }
             bekannt.insert(schluessel)
+
             context.insert(Eintrag(
                 zeitpunkt: datensatz.zeitpunkt,
                 mengeML: datensatz.mengeML,
-                typ: Getraenk(rawValue: datensatz.typ) ?? .wasser
+                typ: Getraenk(rawValue: datensatz.typ) ?? .wasser,
+                kennung: schluessel
             ))
             neu += 1
         }
@@ -102,14 +122,14 @@ enum Datenaustausch {
         return (neu, uebersprungen)
     }
 
-    private static func kennung(_ eintrag: Eintrag) -> String {
-        kennung(zeitpunkt: eintrag.zeitpunkt, mengeML: eintrag.mengeML, typ: eintrag.typRaw)
-    }
-
-    private static func kennung(zeitpunkt: Date, mengeML: Int, typ: String) -> String {
-        // Auf die Sekunde genau reicht – zwei echte Einträge in derselben
-        // Sekunde mit gleicher Menge und Sorte gibt es praktisch nicht.
-        "\(Int(zeitpunkt.timeIntervalSince1970))|\(mengeML)|\(typ)"
+    /// Eine Kennung für Einträge aus einer Sicherung der Fassung 1.
+    ///
+    /// Aus dem Inhalt gebildet statt gewürfelt: Dieselbe Datei zweimal
+    /// eingelesen ergibt so zweimal dieselbe Kennung, und der zweite Durchgang
+    /// legt nichts erneut an.
+    private static func ersatzKennung(_ datensatz: Sicherung.EintragDaten) -> String {
+        let sekunde = Int(datensatz.zeitpunkt.timeIntervalSince1970)
+        return "sicherung-1|\(sekunde)|\(datensatz.mengeML)|\(datensatz.typ)"
     }
 }
 

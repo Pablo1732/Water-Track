@@ -43,6 +43,9 @@ final class Uhrensync: NSObject {
         static let zeitpunkt = "zeitpunkt"
         static let mengeML   = "mengeML"
         static let typ       = "typ"
+        /// Die eigene Kennung des Eintrags – daran erkennen beide Geräte ihn
+        /// wieder, und daran hängt auch das Löschen.
+        static let kennung   = "kennung"
         /// Kennungen gelöschter Einträge.
         static let geloescht = "geloescht"
         /// Zählt hoch, damit zwei gleiche Stände nicht als "unverändert"
@@ -91,7 +94,12 @@ final class Uhrensync: NSObject {
     /// Deshalb wird der hinterlegte Stand hier aktiv abgeholt, statt auf ihn
     /// zu warten.
     func abgleichen() {
-        // Zuerst aufräumen, und zwar unabhängig davon, ob eine Verbindung
+        // Vor allem anderen: Jeder Eintrag braucht eine Kennung. Ohne die
+        // hielte das Aufräumen gleich darunter sämtliche Einträge ohne für
+        // ein und denselben und ließe genau einen übrig.
+        kennungenNachtragen()
+
+        // Dann aufräumen, und zwar unabhängig davon, ob eine Verbindung
         // steht: Wer bereits Doppelte in der Datenbank hat, soll sie beim
         // nächsten Öffnen loswerden – nicht erst, wenn zufällig ein Paket
         // hereinkommt.
@@ -191,11 +199,18 @@ final class Uhrensync: NSObject {
 
     /// Meldet gelöschte Einträge ans andere Gerät.
     ///
-    /// **Vor** dem Löschen aufzurufen – danach sind die Angaben weg, aus denen
-    /// die Kennung entsteht. Von beiden Geräten aus: Auch was auf der Uhr aus
-    /// der Liste gewischt wird, muss am Telefon verschwinden.
+    /// Verschickt werden nur die Kennungen – "diese hier sind weg". Mehr
+    /// braucht die Gegenseite nicht, um genau die richtigen zu entfernen.
+    ///
+    /// **Vor** dem Löschen aufzurufen: Aus einem bereits gelöschten Eintrag
+    /// lässt sich nichts mehr zuverlässig auslesen. Von beiden Geräten aus –
+    /// auch was auf der Uhr aus der Liste gewischt wird, muss am Telefon
+    /// verschwinden.
     func loeschungSenden(_ eintraege: [Eintrag]) {
-        let kennungen = eintraege.map { kennung($0.zeitpunkt, $0.mengeML, $0.typRaw) }
+        // Ohne Kennung wird nichts gemeldet: Eine leere träfe drüben alles,
+        // was ebenfalls keine hat. Bis hierher kommt das ohnehin nur, wenn
+        // `kennungenNachtragen` noch nicht gelaufen ist.
+        let kennungen = eintraege.map { $0.kennung }.filter { !$0.isEmpty }
         guard !kennungen.isEmpty else { return }
 
         // Erst der Grabstein, dann die Nachricht: Trifft in der Zwischenzeit
@@ -231,7 +246,14 @@ final class Uhrensync: NSObject {
         // 1. Fremde Löschungen übernehmen – auch als eigene Grabsteine, damit
         //    sie beim nächsten Stand weitergereicht werden und ein späteres
         //    Paket den Eintrag nicht wiederbelebt.
-        let fremdGeloescht = paket[Feld.geloescht] as? [String] ?? []
+        //
+        //    Die leere Kennung fliegt dabei raus. Käme sie je in einem Paket
+        //    an, träfe sie **jeden** hiesigen Eintrag, der noch keine hat –
+        //    eine einzige Löschung auf der Uhr würde den halben Bestand am
+        //    Telefon mitreißen. Nichts löschen ist hier immer das kleinere
+        //    Übel als zu viel.
+        let fremdGeloescht = (paket[Feld.geloescht] as? [String] ?? [])
+            .filter { !$0.isEmpty }
         if !fremdGeloescht.isEmpty {
             grabsteineSetzen(fremdGeloescht)
             let gesucht = Set(fremdGeloescht)
@@ -243,7 +265,7 @@ final class Uhrensync: NSObject {
             #endif
 
             for eintrag in vorhandene
-            where gesucht.contains(kennung(eintrag.zeitpunkt, eintrag.mengeML, eintrag.typRaw)) {
+            where !eintrag.kennung.isEmpty && gesucht.contains(eintrag.kennung) {
                 #if os(iOS)
                 fuerHealth.append((eintrag.wirksameML, eintrag.zeitpunkt))
                 #endif
@@ -269,21 +291,21 @@ final class Uhrensync: NSObject {
         // 2. Fehlende Einträge anlegen – außer sie sind hier gelöscht worden.
         let liste = paket[Feld.eintraege] as? [[String: Any]] ?? []
         if !liste.isEmpty {
-            var bekannt = Set(vorhandene.map { kennung($0.zeitpunkt, $0.mengeML, $0.typRaw) })
+            var bekannt = Set(vorhandene.map { $0.kennung })
             let geloescht = Set(grabsteine().keys)
 
             for datensatz in liste {
                 guard let gelesen = lesen(datensatz) else { continue }
-                let schluessel = kennung(gelesen.zeitpunkt, gelesen.mengeML, gelesen.typRaw)
 
-                guard !bekannt.contains(schluessel),
-                      !geloescht.contains(schluessel) else { continue }
+                guard !bekannt.contains(gelesen.kennung),
+                      !geloescht.contains(gelesen.kennung) else { continue }
 
-                bekannt.insert(schluessel)
+                bekannt.insert(gelesen.kennung)
                 context.insert(Eintrag(
                     zeitpunkt: gelesen.zeitpunkt,
                     mengeML: gelesen.mengeML,
-                    typ: Getraenk(rawValue: gelesen.typRaw) ?? .wasser
+                    typ: Getraenk(rawValue: gelesen.typRaw) ?? .wasser,
+                    kennung: gelesen.kennung
                 ))
                 geaendert = true
 
@@ -313,13 +335,39 @@ final class Uhrensync: NSObject {
         Datenspeicher.widgetAktualisieren()
     }
 
+    /// Gibt Einträgen ohne Kennung eine.
+    ///
+    /// Betrifft nur, was vor der Einführung der Kennung entstanden ist. Beide
+    /// Geräte vergeben dabei unabhängig voneinander verschiedene Kennungen für
+    /// denselben Eintrag – der steht danach also womöglich doppelt da. Das ist
+    /// die bewusst gewählte schlechtere Seite: Ein sichtbares Doppel lässt sich
+    /// wegwischen, ein stillschweigend gelöschter Eintrag nicht.
+    ///
+    /// Läuft einmal und findet danach nichts mehr.
+    private func kennungenNachtragen() {
+        let context = ModelContext(Datenspeicher.container)
+        let ohne = ((try? context.fetch(FetchDescriptor<Eintrag>())) ?? [])
+            .filter { $0.kennung.isEmpty }
+        guard !ohne.isEmpty else { return }
+
+        for eintrag in ohne {
+            eintrag.kennung = UUID().uuidString
+        }
+        try? context.save()
+    }
+
     /// Räumt Einträge weg, die es zweimal gibt.
     ///
-    /// Ein Sicherheitsnetz, kein Ersatz für sauberes Speichern. Zwei Einträge
-    /// mit derselben Sekunde, Menge und Sorte kann kein Mensch erzeugen – wer
-    /// zweimal dasselbe trinkt, braucht dafür länger als eine Sekunde. Taucht
-    /// so ein Paar trotzdem auf, ist es beim Zusammenführen entstanden, und
-    /// dann gehört es weg, bevor es der Bilanz schadet.
+    /// Ein Sicherheitsnetz, kein Ersatz für sauberes Speichern: Zwei Einträge
+    /// mit derselben Kennung gibt es nur, wenn beim Zusammenführen etwas
+    /// zweimal angelegt wurde. Dann gehört das Doppel weg, bevor es der Bilanz
+    /// schadet.
+    ///
+    /// **Früher galten zwei Einträge derselben Sekunde als Doppel** – mit der
+    /// Begründung, so etwas könne kein Mensch erzeugen. Doch, kann er: zweimal
+    /// schnell auf 250 ml getippt, oder zwei Gläser für gestern nachgetragen.
+    /// Weggeräumt wurde damit ein echter Eintrag. Seit jeder seine eigene
+    /// Kennung hat, trifft es nur noch wirkliche Kopien.
     ///
     /// Absichtlich **ohne** Grabstein: Beide Kopien tragen dieselbe Kennung,
     /// ein Grabstein würde also auch das Original treffen und den Eintrag
@@ -335,13 +383,18 @@ final class Uhrensync: NSObject {
         var entfernt = 0
 
         // Nach Zeit sortiert, damit immer der zuerst angelegte bleibt.
-        for eintrag in alle.sorted(by: { $0.zeitpunkt < $1.zeitpunkt }) {
-            let schluessel = kennung(eintrag.zeitpunkt, eintrag.mengeML, eintrag.typRaw)
-            if gesehen.contains(schluessel) {
+        //
+        // Einträge ohne Kennung bleiben unangetastet. Sie sähen einander sonst
+        // alle zum Verwechseln ähnlich – leer ist gleich leer – und von einem
+        // ganzen Bestand bliebe ein einziger übrig. Das Nachtragen der
+        // Kennungen erledigt `kennungenNachtragen`, hier wird nur gewartet.
+        for eintrag in alle.sorted(by: { $0.zeitpunkt < $1.zeitpunkt })
+        where !eintrag.kennung.isEmpty {
+            if gesehen.contains(eintrag.kennung) {
                 context.delete(eintrag)
                 entfernt += 1
             } else {
-                gesehen.insert(schluessel)
+                gesehen.insert(eintrag.kennung)
             }
         }
 
@@ -437,23 +490,20 @@ final class Uhrensync: NSObject {
         [
             Feld.zeitpunkt: eintrag.zeitpunkt.timeIntervalSince1970,
             Feld.mengeML: eintrag.mengeML,
-            Feld.typ: eintrag.typRaw
+            Feld.typ: eintrag.typRaw,
+            Feld.kennung: eintrag.kennung
         ]
     }
 
     private func lesen(
         _ datensatz: [String: Any]
-    ) -> (zeitpunkt: Date, mengeML: Int, typRaw: String)? {
+    ) -> (zeitpunkt: Date, mengeML: Int, typRaw: String, kennung: String)? {
         guard let sekunden = datensatz[Feld.zeitpunkt] as? Double,
               let menge = datensatz[Feld.mengeML] as? Int,
-              let typRaw = datensatz[Feld.typ] as? String else { return nil }
-        return (Date(timeIntervalSince1970: sekunden), menge, typRaw)
-    }
-
-    /// Erkennt denselben Eintrag auf beiden Geräten: gleicher Zeitpunkt (auf
-    /// die Sekunde), gleiche Menge, gleiche Sorte.
-    private func kennung(_ zeitpunkt: Date, _ mengeML: Int, _ typ: String) -> String {
-        "\(Int(zeitpunkt.timeIntervalSince1970))|\(mengeML)|\(typ)"
+              let typRaw = datensatz[Feld.typ] as? String,
+              let kennung = datensatz[Feld.kennung] as? String,
+              !kennung.isEmpty else { return nil }
+        return (Date(timeIntervalSince1970: sekunden), menge, typRaw, kennung)
     }
 }
 

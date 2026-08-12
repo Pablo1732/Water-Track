@@ -18,10 +18,27 @@ final class Eintrag {
     /// zuverlässiger umgehen als mit unseren eigenen Typen.
     var typRaw: String = Getraenk.wasser.rawValue
 
-    init(zeitpunkt: Date = .now, mengeML: Int, typ: Getraenk) {
+    /// Die Kennung, an der iPhone und Uhr denselben Eintrag wiedererkennen.
+    ///
+    /// **Warum eigens dafür ein Feld?** Vorher galten zwei Einträge als
+    /// derselbe, wenn Sekunde, Menge und Sorte übereinstimmten. Das tun aber
+    /// auch zwei echte: zweimal schnell auf 250 ml getippt, oder zwei Gläser
+    /// für gestern nachgetragen – beide landen auf derselben Sekunde. Der
+    /// zweite wurde dann als vermeintliches Doppel weggeräumt.
+    ///
+    /// Sie wird einmal beim Anlegen vergeben und danach nie wieder geändert.
+    /// Beide Geräte reichen sie unverändert weiter – so meint "diese Kennung
+    /// ist gelöscht" auf beiden Seiten zweifelsfrei denselben Eintrag.
+    ///
+    /// Leer ist sie nur bei Einträgen, die vor ihrer Einführung entstanden
+    /// sind; die bekommen beim nächsten Start eine, siehe `Uhrensync`.
+    var kennung: String = ""
+
+    init(zeitpunkt: Date = .now, mengeML: Int, typ: Getraenk, kennung: String = UUID().uuidString) {
         self.zeitpunkt = zeitpunkt
         self.mengeML = mengeML
         self.typRaw = typ.rawValue
+        self.kennung = kennung
     }
 
     /// Bequemer Zugriff: liest/schreibt `typRaw`, gibt aber ein `Getraenk` zurück.

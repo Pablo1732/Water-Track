@@ -2,6 +2,19 @@
 
 Nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.0.3] – 2026-08-12
+
+### Behoben
+
+- **Schnell hintereinander eingetragene Mengen gingen verloren.** Zweimal kurz nacheinander dieselbe Menge desselben Getränks getippt – beim nächsten Öffnen war einer der beiden weg. Ursache war die Erkennung, woran zwei Geräte denselben Eintrag wiedererkennen: Sie bestand aus Sekunde, Menge und Getränk, und die stimmen bei zwei echten Einträgen derselben Sekunde eben überein. Jeder Eintrag hat jetzt eine eigene Kennung.
+- Aus demselben Grund verschwand ein Eintrag beim **Nachtragen** für einen vergangenen Tag, wenn dort schon einer mit gleicher Menge und Sorte stand – Nachträge werden alle auf dieselbe Uhrzeit gesetzt.
+- Und beim **Zurückspielen einer Sicherung** wurde aus zwei solchen Einträgen einer.
+
+### Geändert
+
+- **Löschen wirkt jetzt gezielt.** Gelöscht wird auf dem anderen Gerät genau der gemeinte Eintrag – auch wenn daneben einer mit derselben Uhrzeit, Menge und Sorte steht. Vorher waren die beiden nicht auseinanderzuhalten.
+- Einen Eintrag löschen und kurz darauf dieselbe Menge erneut eintragen: Das schluckte der Löschvermerk vorher stillschweigend.
+
 ## [1.0.2] – 2026-08-12
 
 ### Geändert

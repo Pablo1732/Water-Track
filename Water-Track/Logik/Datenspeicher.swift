@@ -72,10 +72,14 @@ enum Datenspeicher {
         let alteZiele = (try? alterContext.fetch(FetchDescriptor<Zielwert>())) ?? []
 
         for eintrag in alteEintraege {
+            // Die Kennung wandert mit – auch wenn sie fehlt. Vergäbe der Umzug
+            // hier eine neue, hielte die Uhr den mitgezogenen Eintrag für einen
+            // anderen als den, den sie längst kennt, und legte ihn nochmal an.
             neuerContext.insert(Eintrag(
                 zeitpunkt: eintrag.zeitpunkt,
                 mengeML: eintrag.mengeML,
-                typ: eintrag.typ
+                typ: eintrag.typ,
+                kennung: eintrag.kennung
             ))
         }
         for wert in alteZiele {
