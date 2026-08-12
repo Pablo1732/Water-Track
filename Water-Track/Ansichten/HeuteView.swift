@@ -38,6 +38,13 @@ struct HeuteView: View {
     @State private var zeigeEigeneMenge = false
     @State private var zeigeNachtragen = false
 
+    /// Die Reihenfolge der Mengen-Vorschläge, eingefroren pro Getränk.
+    ///
+    /// Ohne das würde jeder neue Eintrag die Häufigkeiten sofort verschieben
+    /// – und damit ausgerechnet den gerade getippten Knopf unter dem Finger
+    /// wegrücken. Neu berechnet wird erst beim nächsten Öffnen der Seite.
+    @State private var mengenReihenfolge: [Getraenk: [Int]] = [:]
+
     /// Der Tag, der gerade im Ring steht. Wird vom Blättern gesetzt.
     @State private var sichtbarerTag: Date = Calendar.current.startOfDay(for: Date())
 
@@ -89,7 +96,7 @@ struct HeuteView: View {
     /// Die Mengen, die du am häufigsten für dieses Getränk einträgst.
     private var haeufigeMengen: [Int] {
         guard vorschlaegeAn else { return [] }
-        return Mengenvorschlaege.haeufigste(eintraege: alleEintraege, typ: typ)
+        return mengenReihenfolge[typ] ?? []
     }
 
     /// Deine festen Knöpfe – ohne die, die schon als Vorschlag oben stehen.
@@ -160,6 +167,16 @@ struct HeuteView: View {
                 // hier noch der Stand von vorhin, obwohl die Uhr längst
                 // etwas gemeldet hat.
                 Uhrensync.shared.abgleichen()
+                // Und die Vorschlags-Reihenfolge: Erst hier greift "beim
+                // nächsten Öffnen" wirklich zuverlässig – ob SwiftUI die
+                // Ansicht laufen lässt oder zwischendurch verwirft, ist
+                // sonst reine Glückssache.
+                mengenReihenfolge[typ] = Mengenvorschlaege.haeufigste(eintraege: alleEintraege, typ: typ)
+            }
+            // Und beim allerersten Aufbau bzw. wenn das Getränk wechselt –
+            // dafür sorgt `onChange(of: phase)` allein nicht.
+            .task(id: typ) {
+                mengenReihenfolge[typ] = Mengenvorschlaege.haeufigste(eintraege: alleEintraege, typ: typ)
             }
         }
     }

@@ -155,21 +155,37 @@ final class Uhrensync: NSObject {
         }
         #endif
 
-        try? sitzung.updateApplicationContext(paket)
+        do {
+            try sitzung.updateApplicationContext(paket)
+        } catch {
+            #if DEBUG
+            print("Uhrensync: Stand konnte nicht hinterlegt werden – \(error)")
+            #endif
+        }
     }
 
     /// Schickt einen neuen Eintrag sofort ans andere Gerät.
     ///
-    /// Der schnelle Weg. Bewusst ohne Erfolgsprüfung: Die Warteschlange des
-    /// Systems ist das Versprechen, und was hier untergeht, holt der nächste
-    /// Stand nach.
+    /// Zwei Wege gleichzeitig: `sendMessage`, wenn die Gegenseite gerade
+    /// erreichbar ist – sind beide Apps offen, kommt der Eintrag damit binnen
+    /// Sekundenbruchteilen an, statt über die Hintergrund-Warteschlange des
+    /// Systems zu laufen, die auch mal eine Minute braucht. Und, bewusst ohne
+    /// Erfolgsprüfung, `transferUserInfo` als Netz darunter: Ist die
+    /// Gegenseite gerade nicht erreichbar oder geht die Nachricht unterwegs
+    /// verloren, holt der nächste Stand es so oder so nach.
     func senden(_ eintrag: Eintrag) {
         guard let sitzung, sitzung.activationState == .activated else {
             standMelden()
             return
         }
 
-        sitzung.transferUserInfo([Feld.eintraege: [alsDatensatz(eintrag)]])
+        let paket: [String: Any] = [Feld.eintraege: [alsDatensatz(eintrag)]]
+
+        if sitzung.isReachable {
+            sitzung.sendMessage(paket, replyHandler: nil, errorHandler: nil)
+        }
+
+        sitzung.transferUserInfo(paket)
         standMelden()
     }
 
@@ -188,7 +204,11 @@ final class Uhrensync: NSObject {
         grabsteineSetzen(kennungen)
 
         if let sitzung, sitzung.activationState == .activated {
-            sitzung.transferUserInfo([Feld.geloescht: kennungen])
+            let paket: [String: Any] = [Feld.geloescht: kennungen]
+            if sitzung.isReachable {
+                sitzung.sendMessage(paket, replyHandler: nil, errorHandler: nil)
+            }
+            sitzung.transferUserInfo(paket)
         }
         // Der Grabstein reist ab jetzt in jedem Stand mit. Selbst wenn die
         // Nachricht oben nie ankommt, erfährt die Gegenseite davon.
@@ -458,6 +478,11 @@ extension Uhrensync: WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
         Task { @MainActor in self.zusammenfuehren(userInfo) }
+    }
+
+    /// Der Sofortweg von `sendMessage` – ohne Antwort, es soll nur ankommen.
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        Task { @MainActor in self.zusammenfuehren(message) }
     }
 
     nonisolated func session(_ session: WCSession,

@@ -14,7 +14,7 @@ enum Mengenvorschlaege {
     static let toleranz = 0.10
 
     /// Ab so vielen Einträgen lohnt sich ein Vorschlag überhaupt.
-    static let mindestEintraege = 5
+    static let mindestEintraege = 4
 
     /// Wie viele Vorschläge maximal angezeigt werden.
     static let maximal = 3

@@ -2,6 +2,18 @@
 
 Nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.0.2] – 2026-08-12
+
+### Geändert
+
+- **Mengen-Vorschläge kommen früher**: schon ab 4 passenden Einträgen statt ab 5.
+- **Der Abgleich zwischen iPhone und Uhr geht sofort**, solange beide Apps offen sind. Bisher lief jeder Eintrag über die Hintergrund-Warteschlange des Systems, die auch mal eine Minute braucht. Die Warteschlange bleibt als Netz darunter.
+
+### Behoben
+
+- Die Mengen-Knöpfe rückten beim Eintragen unter dem Finger weg: Jeder neue Eintrag verschob die Häufigkeiten sofort und damit die Reihenfolge der Vorschläge. Die Reihenfolge steht jetzt fest, solange die Seite offen ist, und wird erst beim nächsten Öffnen neu berechnet – auf dem iPhone wie auf der Uhr.
+- Die Uhr holte sich ankommende Einträge erst, wenn man ihre App von Hand öffnete. Sie wacht jetzt selbst dafür auf, während das Zifferblatt zu bleibt.
+
 ## [1.0.1] – 2026-08-12
 
 ### Geändert

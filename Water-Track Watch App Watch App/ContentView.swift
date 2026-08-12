@@ -35,6 +35,13 @@ struct ContentView: View {
     @State private var radMenge = 250
     @State private var gemeldet = false
 
+    /// Die Reihenfolge der Mengen-Vorschläge, eingefroren pro Getränk.
+    ///
+    /// Ohne das würde jeder neue Eintrag die Häufigkeiten sofort verschieben
+    /// – und damit ausgerechnet den gerade getippten Knopf unter dem Finger
+    /// wegrücken. Neu berechnet wird erst beim nächsten Öffnen der Seite.
+    @State private var mengenReihenfolge: [Getraenk: [Int]] = [:]
+
     /// Ob der Ring gerade die Restmenge statt des Getrunkenen zeigt.
     @State private var zeigeFehlend = false
 
@@ -78,7 +85,7 @@ struct ContentView: View {
     /// den üblichen Mengen des Getränks aufgefüllt – als kleine Pillen passen
     /// sechs Stück aufs Bild, ohne dass man daneben tippt.
     private var mengen: [Int] {
-        var liste = Mengenvorschlaege.haeufigste(eintraege: alleEintraege, typ: typ)
+        var liste = mengenReihenfolge[typ] ?? []
         for menge in typ.standardMengen where !liste.contains(menge) {
             liste.append(menge)
         }
@@ -139,7 +146,17 @@ struct ContentView: View {
         // Und bei jedem Aufwachen erneut. Eine Uhr-App wird selten beendet –
         // sie schläft nur. Ohne das bliebe der Stand von vorhin stehen.
         .onChange(of: phase) { _, neu in
-            if neu == .active { Uhrensync.shared.abgleichen() }
+            guard neu == .active else { return }
+            Uhrensync.shared.abgleichen()
+            // Erst hier greift "beim nächsten Öffnen" für die Vorschläge
+            // wirklich zuverlässig – ob watchOS die Ansicht laufen lässt
+            // oder zwischendurch verwirft, ist sonst reine Glückssache.
+            mengenReihenfolge[typ] = Mengenvorschlaege.haeufigste(eintraege: alleEintraege, typ: typ)
+        }
+        // Und beim allerersten Aufbau bzw. wenn das Getränk wechselt –
+        // dafür sorgt `onChange(of: phase)` allein nicht.
+        .task(id: typ) {
+            mengenReihenfolge[typ] = Mengenvorschlaege.haeufigste(eintraege: alleEintraege, typ: typ)
         }
         .onOpenURL { url in
             // Aus dem Widget heraus direkt ins Mengen-Rad.
