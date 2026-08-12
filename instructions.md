@@ -29,6 +29,7 @@ Nicht ohne Not umwerfen – jede davon war ein Umweg:
 - **Der Abgleich führt zusammen, „iPhone gewinnt" wurde verworfen.** Eine strikte Quelle löscht Uhr-Einträge, die noch unterwegs sind. Entfernt wird nur, was ausdrücklich als gelöscht vermerkt ist.
 - **Die Uhr ist Erfassungsgerät, das iPhone Archiv.** Sie hält wenige Tage vor und bekommt alles, was mehr Historie braucht, fertig gerechnet. Ein zweites vollständiges Archiv auf der Uhr wäre entweder zu groß oder heimlich unvollständig – und rechnete dann falsch.
 - **Vergessen auf der Uhr nur gegen Bestätigung.** Weg darf nur, was das iPhone nachweislich hat; Alter allein ist nie ein Grund. Sonst verschwindet, was ohne Telefon aufgenommen wurde.
+- **Das Trinkziel fußt auf dem Getränke-Anteil der Referenzwerte (DGE, EFSA), nicht auf „30–35 ml pro kg".** Die Faustregel meint die Gesamtzufuhr samt Wasser aus dem Essen; als Trinkziel angesetzt ergibt sie rund ein Drittel zu viel. Nach oben gedeckelt, weil dauerhaft zu viel Trinken das Natrium im Blut verdünnt.
 - **Serie, Schutz und Erfolge werden nie gespeichert**, sondern immer neu aus den Einträgen gerechnet. Nur deshalb repariert sich die Vergangenheit, wenn Einträge verspätet ankommen.
 - **Mengen-Rad in 10-ml-Schritten.** Feiner wäre möglich, aber dann liegen 200, 250 und 500 nicht mehr auf dem Raster.
 - **Digital Crown: Systemphysik nutzen.** Eigene Tempo-Rechnung und Apples fertiges Rad waren beide schlechter.

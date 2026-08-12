@@ -26,6 +26,13 @@ enum Schluessel {
     /// freigeschaltete Erfolg bei jedem Öffnen wieder "neu".
     static let erfolgeGesehen    = "erfolgeGesehen"
 
+    // Die Angaben, aus denen das Ziel berechnet wurde. Gemerkt, damit ein
+    // späteres Neuberechnen dort anfängt, wo man zuletzt stand – siehe
+    // Zielangaben.
+    static let zielGewicht       = "zielGewicht"
+    static let zielAktivitaet    = "zielAktivitaet"
+    static let zielKlima         = "zielKlima"
+
     // Die Mengenwahl mit der Digital Crown auf der Uhr merkt sich, was
     // zuletzt eingestellt war – und wann. Siehe Kronenwahl.
     static let kroneMenge        = "kroneMenge"
@@ -45,6 +52,7 @@ enum Schluessel {
         healthAn, setupErledigt,
         liveAktivitaetAn, liveStartWeit, liveStartFast,
         schutzQuittiert, letzteSerie, erfolgeGesehen,
+        zielGewicht, zielAktivitaet, zielKlima,
         kroneMenge, kroneZeit, typZeit
     ]
 

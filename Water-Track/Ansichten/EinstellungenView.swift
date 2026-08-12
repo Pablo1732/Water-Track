@@ -136,6 +136,7 @@ struct ZielEinstellungen: View {
 
     @AppStorage(Schluessel.einheit, store: Datenspeicher.gemeinsameEinstellungen) private var einheitRaw = Einheit.ml.rawValue
     @State private var entwurfZiel = Zielplan.standard
+    @State private var zeigeNeuBerechnen = false
 
     private var einheit: Einheit { Einheit(rawValue: einheitRaw) ?? .ml }
     private var plan: Zielplan { Zielplan(zielwerte) }
@@ -152,13 +153,34 @@ struct ZielEinstellungen: View {
                     }
                 }
 
+                Button {
+                    zeigeNeuBerechnen = true
+                } label: {
+                    Label("Neu berechnen", systemImage: "function")
+                }
+
                 if zielwerte.count > 1 {
                     NavigationLink("Ziel-Verlauf") { ZielVerlaufView() }
                 }
             } header: {
                 Text("Ziel")
             } footer: {
-                Text("Gilt ab heute. Vergangene Tage werden weiter an dem Ziel gemessen, das damals galt – eine verdiente Serie bleibt dir also erhalten. Faustregel: 30–35 ml pro Kilogramm Körpergewicht.")
+                Text("Gilt ab heute. Vergangene Tage werden weiter an dem Ziel gemessen, das damals galt – eine verdiente Serie bleibt dir also erhalten.\n\nNeu berechnen lohnt sich, wenn sich dein Gewicht geändert hat oder du dich mehr bewegst als früher.")
+            }
+
+            // Ein Ziel, das niemand mehr über den Durst schafft, ist kein
+            // gutes Ziel. Kein Verbot – wer viel schwitzt, braucht wirklich
+            // mehr –, aber es soll eine bewusste Entscheidung sein.
+            if entwurfZiel >= Zielrechner.hinweisAb {
+                Section {
+                    Label {
+                        Text("Mehr ist nicht besser. Die Nieren schaffen rund einen Liter pro Stunde; wer dauerhaft deutlich darüber trinkt, verdünnt das Natrium im Blut. Trink nach Durst – ein hohes Ziel ergibt nur Sinn, wenn du wirklich viel schwitzt.")
+                            .font(.footnote)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
+                }
             }
 
             Section("Anzeige") {
@@ -171,6 +193,12 @@ struct ZielEinstellungen: View {
         }
         .navigationTitle("Ziel & Einheit")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $zeigeNeuBerechnen) {
+            ZielNeuBerechnenView(einheit: einheit) { neu in
+                entwurfZiel = neu
+                zielSetzen(neu)
+            }
+        }
         .onAppear { entwurfZiel = plan.heute }
         .onChange(of: entwurfZiel) { _, neu in zielSetzen(neu) }
     }

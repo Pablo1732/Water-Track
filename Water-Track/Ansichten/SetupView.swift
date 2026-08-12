@@ -46,42 +46,12 @@ struct SetupView: View {
                     .listRowSeparator(.hidden)
                 }
 
-                Section("Dein Gewicht") {
-                    Stepper(value: $gewicht, in: 30...200, step: 1) {
-                        HStack {
-                            Text("Gewicht")
-                            Spacer()
-                            Text("\(Int(gewicht)) kg")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-
-                Section {
-                    Picker("Bewegung", selection: $aktivitaet) {
-                        ForEach(Zielrechner.Aktivitaet.allCases) { stufe in
-                            Text(stufe.name).tag(stufe)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                } header: {
-                    Text("Wie aktiv bist du?")
-                } footer: {
-                    Text(aktivitaet.beschreibung)
-                }
-
-                Section {
-                    Picker("Umgebung", selection: $klima) {
-                        ForEach(Zielrechner.Klima.allCases) { stufe in
-                            Text(stufe.name).tag(stufe)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                } header: {
-                    Text("Wie warm ist es bei dir?")
-                } footer: {
-                    Text("Hitze und trockene Heizungsluft erhöhen den Bedarf.")
-                }
+                ZielFelder(
+                    gewicht: $gewicht,
+                    aktivitaet: $aktivitaet,
+                    klima: $klima,
+                    einheit: einheit
+                )
 
                 Section("Anzeige") {
                     Picker("Einheit", selection: $einheitRaw) {
@@ -92,18 +62,8 @@ struct SetupView: View {
                 }
 
                 Section {
-                    VStack(spacing: 6) {
-                        Text("Dein Tagesziel")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Text(einheit.text(Double(vorschlag)))
-                            .font(.system(size: 34, weight: .bold, design: .rounded))
-                            .contentTransition(.numericText())
-                            .animation(.snappy, value: vorschlag)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 4)
-                    .listRowSeparator(.hidden)
+                    ZielVorschlag(vorschlag: vorschlag, einheit: einheit)
+                        .listRowSeparator(.hidden)
 
                     Button {
                         uebernehmen()
@@ -114,7 +74,7 @@ struct SetupView: View {
                     }
                     .buttonStyle(.borderedProminent)
                 } footer: {
-                    Text("Grobe Schätzung nach der Faustregel von rund 33 ml pro Kilogramm Körpergewicht. Keine medizinische Empfehlung.")
+                    Text(ZielVorschlag.herkunft)
                 }
             }
             .navigationTitle("Einrichtung")
@@ -140,6 +100,7 @@ struct SetupView: View {
         // Bewertung eines Tages.
         try? context.save()
 
+        Zielangaben.merken(gewichtKg: gewicht, aktivitaet: aktivitaet, klima: klima)
         setupErledigt = true
         Datenspeicher.widgetAktualisieren()
         // Damit die Uhr von Anfang an mit dem richtigen Ziel rechnet.

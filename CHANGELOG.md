@@ -2,6 +2,30 @@
 
 Nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.3.0] – 2026-08-12
+
+### Geändert
+
+- **Das vorgeschlagene Tagesziel war deutlich zu hoch.** Grundlage war die
+  Faustregel „33 ml pro Kilogramm" – die meint aber die *Gesamtwasserzufuhr*
+  samt dem Wasser im Essen. Als Trinkziel angesetzt verlangte sie aus Getränken
+  allein das, was der Körper insgesamt braucht. Der Vorschlag richtet sich jetzt
+  nach dem **Getränke-Anteil** der Referenzwerte von DGE und EFSA. Für 70 kg,
+  sitzend, normale Umgebung: 1.500 statt 2.300 ml.
+- **Der Vorschlag ist nach oben begrenzt** (3.500 ml), und ab 4.000 ml weist die
+  App darauf hin, dass mehr nicht besser ist: Die Nieren schaffen rund einen
+  Liter pro Stunde, darüber verdünnt sich das Natrium im Blut.
+- **Dein bisheriges Ziel bleibt unangetastet.** Willst du den neuen Vorschlag,
+  nimm „Neu berechnen".
+
+### Neu
+
+- **„Neu berechnen" unter Ziel & Einheit.** Gewicht ändert sich über die Jahre,
+  und wer anfängt zu laufen, schwitzt mehr. Der Rechner startet bei deinen
+  letzten Angaben – meist ändert sich nur eine davon.
+- Bei „Wie warm ist es bei dir?" steht jetzt wie bei der Bewegung darunter, was
+  die Stufe bedeutet – „warm" schätzt sonst jeder je nach Jahreszeit anders ein.
+
 ## [1.2.1] – 2026-08-12
 
 ### Geändert
