@@ -2,6 +2,21 @@
 
 Nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.2.0] – 2026-08-12
+
+### Neu
+
+- **Freigeschaltete Abzeichen melden sich.** An der Tab-Leiste erscheint ein
+  roter Kringel mit der Anzahl, und beim Öffnen von „Erfolge" kommt ein
+  Bildschirm, der zeigt, was du geschafft hast. Mehrere auf einmal stehen
+  gemeinsam darauf statt nacheinander aufzupoppen.
+- Jeder Erfolg wird **genau einmal** gefeiert. Wer die App schon länger hat,
+  wird beim Update nicht mit allen bisherigen begrüßt. Und verlierst du eines
+  wieder – etwa weil du Einträge löschst –, wird es beim erneuten Verdienen
+  wieder gefeiert.
+- Die Feier wartet, wenn gerade der Serien- oder Schutz-Hinweis ansteht: immer
+  nur ein Fenster auf einmal.
+
 ## [1.1.4] – 2026-08-12
 
 Vierte Durchsicht, diesmal in den Projekt-Einstellungen und den Ecken, die

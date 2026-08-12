@@ -75,6 +75,47 @@ enum Erfolge {
         ]
     }
 
+    // MARK: - Was davon ist neu?
+
+    /// Die frisch freigeschalteten Erfolge – und pflegt dabei die Merkliste.
+    ///
+    /// Erfolge werden nirgends gespeichert, sie ergeben sich jedes Mal neu aus
+    /// den Einträgen. "Neu" kann deshalb nur heißen: freigeschaltet, aber noch
+    /// nicht gezeigt. Gemerkt wird also, was der Nutzer schon gesehen hat.
+    static func neue(aus erfolge: [Erfolg]) -> [Erfolg] {
+        let offen = Set(erfolge.filter(\.freigeschaltet).map(\.id))
+        let speicher = UserDefaults.standard
+
+        guard let gesehen = speicher.stringArray(forKey: Schluessel.erfolgeGesehen) else {
+            // Der erste Start mit dieser Fassung. Was längst verdient ist,
+            // gilt als gesehen – sonst würde jemand mit einem halben Jahr
+            // Historie mit elf Abzeichen auf einmal begrüßt, als hätte er sie
+            // gerade eben geschafft.
+            speicher.set(Array(offen), forKey: Schluessel.erfolgeGesehen)
+            return []
+        }
+
+        // Was nicht mehr freigeschaltet ist, fliegt aus der Merkliste.
+        // Löscht jemand Einträge, geht ein Abzeichen wieder zu – verdient er
+        // es erneut, soll es auch wieder gefeiert werden. Nebenbei hält das
+        // die Liste klein und räumt Kennungen weg, die es nicht mehr gibt.
+        let bereinigt = Set(gesehen).intersection(offen)
+        if bereinigt.count != gesehen.count {
+            speicher.set(Array(bereinigt), forKey: Schluessel.erfolgeGesehen)
+        }
+
+        // In der Reihenfolge der Liste, nicht der einer Menge: Bei mehreren
+        // auf einmal soll oben stehen, was auch in der Übersicht oben steht.
+        return erfolge.filter { $0.freigeschaltet && !bereinigt.contains($0.id) }
+    }
+
+    /// Hält fest, dass diese Erfolge gezeigt wurden.
+    static func gesehenMerken(_ erfolge: [Erfolg]) {
+        let speicher = UserDefaults.standard
+        let bisher = Set(speicher.stringArray(forKey: Schluessel.erfolgeGesehen) ?? [])
+        speicher.set(Array(bisher.union(erfolge.map(\.id))), forKey: Schluessel.erfolgeGesehen)
+    }
+
     // MARK: - Bausteine
 
     private static func serie(_ id: String, tage: Int, laengste: Int, titel: String) -> Erfolg {

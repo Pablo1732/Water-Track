@@ -484,6 +484,9 @@ struct DatenEinstellungen: View {
     @State private var zeigeImport = false
     @State private var zeigeLoeschWarnung = false
     @State private var zeigeTestWarnung = false
+    #if DEBUG
+    @State private var zeigeAlleErfolge = false
+    #endif
     @State private var meldung: String?
 
 
@@ -534,6 +537,27 @@ struct DatenEinstellungen: View {
                 } label: {
                     Label("45-Tage-Serie anlegen", systemImage: "flask")
                 }
+
+                // Zeigt den Feier-Bildschirm mit **allen** Abzeichen auf
+                // einmal – auch denen, die noch zu sind. So lässt sich in
+                // einem Blick prüfen, wie Symbole, Farben und Texte
+                // nebeneinander wirken, ohne sie erst verdienen zu müssen.
+                Button {
+                    zeigeAlleErfolge = true
+                } label: {
+                    Label("Feier-Bildschirm ansehen", systemImage: "trophy")
+                }
+
+                // Der ehrliche Weg: setzt zurück, was schon gezeigt wurde.
+                // Danach steht der Kringel wieder an der Tab-Leiste und die
+                // Feier kommt beim nächsten Öffnen von Erfolge – genau so,
+                // wie ein Nutzer sie erlebt.
+                Button {
+                    UserDefaults.standard.removeObject(forKey: Schluessel.erfolgeGesehen)
+                    meldung = "Alle verdienten Abzeichen gelten wieder als neu. Geh auf „Erfolge“."
+                } label: {
+                    Label("Erfolge wieder als neu zeigen", systemImage: "arrow.counterclockwise")
+                }
             } header: {
                 Text("Zum Ausprobieren")
             } footer: {
@@ -545,6 +569,11 @@ struct DatenEinstellungen: View {
         .navigationTitle("Daten & Sicherung")
         .navigationBarTitleDisplayMode(.inline)
         #if DEBUG
+        .sheet(isPresented: $zeigeAlleErfolge) {
+            ErfolgFeierView(erfolge: Erfolge.alle(
+                eintraege: alleEintraege, plan: Zielplan(zielwerte)
+            ))
+        }
         .alert("Testdaten anlegen?", isPresented: $zeigeTestWarnung) {
             Button("Abbrechen", role: .cancel) { }
             Button("Anlegen") { testdatenAnlegen() }

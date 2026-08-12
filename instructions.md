@@ -60,6 +60,13 @@ sind gekoppelt, WatchConnectivity läuft zwischen ihnen. Beide Datenbanken vorhe
 und nachher vergleichen. Einstellungen dabei nur über die App ändern – von außen
 gesetzte Werte überschreibt das System.
 
+**Nach `simctl install` meldet das Telefon „Watch-App ist nicht installiert"
+(7006)** und hinterlegt nichts mehr – sieht aus wie ein Abgleich-Fehler, ist
+aber der Simulator. Reihenfolge zum Aufwecken: Watch-Simulator neu starten,
+Uhr-App installieren *und starten*, dann erst die iPhone-App aufspielen. Beim
+Vergleich außerdem daran denken, dass das 7-Tage-Fenster rollt: Ein Eintrag
+kann bei der Uhr liegen und beim Telefon schon aus dem Fenster sein.
+
 ## Diese Datei
 
 Ändern sich Vorlieben, Regeln oder kommen neue Fallen dazu: **Aktualisierung von

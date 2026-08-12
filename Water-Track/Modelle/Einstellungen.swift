@@ -22,6 +22,10 @@ enum Schluessel {
     /// gerissen – nur so lässt sich das überhaupt bemerken.
     static let letzteSerie       = "letzteSerie"
 
+    /// Welche Erfolge dem Nutzer schon gezeigt wurden. Ohne das wäre jeder
+    /// freigeschaltete Erfolg bei jedem Öffnen wieder "neu".
+    static let erfolgeGesehen    = "erfolgeGesehen"
+
     // Die Mengenwahl mit der Digital Crown auf der Uhr merkt sich, was
     // zuletzt eingestellt war – und wann. Siehe Kronenwahl.
     static let kroneMenge        = "kroneMenge"
@@ -40,7 +44,7 @@ enum Schluessel {
         erinnerungenAn, erinnerungVon, erinnerungBis, erinnerungStaerke,
         healthAn, setupErledigt,
         liveAktivitaetAn, liveStartWeit, liveStartFast,
-        schutzQuittiert, letzteSerie,
+        schutzQuittiert, letzteSerie, erfolgeGesehen,
         kroneMenge, kroneZeit, typZeit
     ]
 

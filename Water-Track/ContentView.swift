@@ -17,6 +17,12 @@ struct SerieVerlust: Identifiable {
     let mitUhr: Bool
 }
 
+/// Eine Feier mit allem, was der Bildschirm dafür braucht.
+struct Erfolgsfeier: Identifiable {
+    let id = UUID()
+    let erfolge: [Erfolg]
+}
+
 /// Welcher Tab gerade offen ist.
 ///
 /// Als eigener Typ statt einer Zahl, damit man beim Umschalten aus einer
@@ -52,6 +58,17 @@ struct ContentView: View {
     /// Bildschirm zeigte dann eine Serie von null Tagen.
     @State private var serieVerloren: SerieVerlust?
 
+    /// Die frisch freigeschalteten Abzeichen – Grundlage für den Kringel an
+    /// der Tab-Leiste. Bewusst ein Zustand und keine berechnete Eigenschaft:
+    /// Die Erfolgsrechnung läuft einmal über die gesamte Historie, das gehört
+    /// nicht in jeden Bildaufbau.
+    @State private var neueErfolge: [Erfolg] = []
+
+    /// Die Feier, die gerade läuft. Aus demselben Grund ein Wert und kein
+    /// Ja/Nein-Schalter wie bei `serieVerloren`: Sonst baut SwiftUI das Blatt
+    /// mit dem Stand von davor auf und zeigt eine leere Liste.
+    @State private var feier: Erfolgsfeier?
+
     var body: some View {
         // Einmal je Bildaufbau statt bei jedem Zugriff: Als berechnete
         // Eigenschaft lief die komplette Serienrechnung mehrfach durch,
@@ -73,6 +90,9 @@ struct ContentView: View {
             Tab("Erfolge", systemImage: "trophy.fill", value: Bereich.erfolge) {
                 ErfolgeView()
             }
+            // Der rote Kringel an der Tab-Leiste. Bei 0 zeigt SwiftUI von
+            // selbst keinen an – es braucht kein eigenes Wenn-Dann.
+            .badge(neueErfolge.count)
             Tab("Mehr", systemImage: "gearshape.fill", value: Bereich.mehr) {
                 EinstellungenView()
             }
@@ -96,6 +116,38 @@ struct ContentView: View {
         .sheet(item: $serieVerloren) { verlust in
             SerieVerlorenView(tage: verlust.tage, mitUhr: verlust.mitUhr)
         }
+        .sheet(item: $feier) { lauf in
+            ErfolgFeierView(erfolge: lauf.erfolge)
+                // Erst beim Zumachen als gesehen vermerken, nicht beim
+                // Aufmachen: Wird die App dazwischen abgewürgt, soll die
+                // Feier beim nächsten Mal noch einmal kommen statt still
+                // verloren zu gehen.
+                .onDisappear {
+                    Erfolge.gesehenMerken(lauf.erfolge)
+                    feier = nil
+                    // Neu nachsehen statt einfach zu leeren: Ist während der
+                    // Feier noch ein Abzeichen dazugekommen – etwa durch einen
+                    // Eintrag von der Uhr –, ginge es sonst unter.
+                    erfolgePruefen()
+                }
+        }
+        // Nachsehen, was neu ist – aber nicht bei jedem Bildaufbau, sondern
+        // nur, wenn sich an den Daten wirklich etwas geändert hat. Der
+        // Fingerabdruck deckt beides ab: neue oder gelöschte Einträge und ein
+        // geändertes Tagesziel, das rückwirkend Abzeichen öffnen kann.
+        .task(id: erfolgsFingerabdruck) {
+            neueErfolge = Erfolge.neue(aus: Erfolge.alle(
+                eintraege: alleEintraege, plan: Zielplan(zielwerte)
+            ))
+            feierZeigenFalls()
+        }
+        // Und beim Wechsel auf den Tab: Der Kringel führt hin, dort wartet
+        // die Feier.
+        .onChange(of: bereich) { _, _ in feierZeigenFalls() }
+        // Stand vorhin ein anderes Fenster im Weg, hier noch einmal fragen,
+        // sobald es zu ist.
+        .onChange(of: serieVerloren?.id) { _, _ in feierZeigenFalls() }
+        .onChange(of: zeigeSchutzHinweis) { _, _ in feierZeigenFalls() }
         .task {
             // **Erst den Abgleich abwarten.** Was die Uhr gestern Abend ohne
             // Telefon aufgenommen hat, ist beim Start noch nicht da – und ohne
@@ -121,6 +173,40 @@ struct ContentView: View {
         // prüfen, sobald sich eine neue Rettung ergibt (z. B. nach einem
         // Import oder um Mitternacht).
         .onChange(of: stand.letzterGeretteterTag) { _, _ in schutzPruefen(stand) }
+    }
+
+    /// Woran erkannt wird, dass sich für die Erfolge etwas geändert haben
+    /// kann: die Zahl der Einträge und die Tagesziele. Ein geändertes Ziel
+    /// hat keine neue Anzahl, verschiebt aber, welche Tage als geschafft
+    /// gelten – deshalb steht seine Summe mit drin.
+    private var erfolgsFingerabdruck: String {
+        "\(alleEintraege.count)|\(zielwerte.count)|\(zielwerte.reduce(0) { $0 + $1.zielML })"
+    }
+
+    /// Zeigt die Feier, sobald der Erfolge-Tab offen ist und etwas ansteht.
+    ///
+    /// Nicht sofort beim Freischalten: Wer gerade auf "Heute" trinkt, will
+    /// nicht mitten im Eintragen von einem Fenster unterbrochen werden. Der
+    /// Kringel zeigt an, dass da etwas ist – die Feier kommt, wenn er hingeht.
+    private func feierZeigenFalls() {
+        guard setupErledigt, bereich == .erfolge, !neueErfolge.isEmpty, feier == nil else { return }
+
+        // Immer nur ein Fenster auf einmal. Steht gerade der Serien- oder
+        // Schutz-Hinweis an, hat der Vorrang – zwei Blätter gleichzeitig kann
+        // SwiftUI nicht zeigen, und das zweite fiele stillschweigend aus.
+        // Sobald das andere zu ist, wird hier erneut nachgefragt.
+        guard serieVerloren == nil, !zeigeSchutzHinweis else { return }
+
+        feier = Erfolgsfeier(erfolge: neueErfolge)
+    }
+
+    /// Sieht nach, was neu ist – und zeigt es, falls gerade der richtige
+    /// Moment dafür ist.
+    private func erfolgePruefen() {
+        neueErfolge = Erfolge.neue(aus: Erfolge.alle(
+            eintraege: alleEintraege, plan: Zielplan(zielwerte)
+        ))
+        feierZeigenFalls()
     }
 
     /// Der Serienstand, direkt aus der Datenbank statt aus dem Ansichtsstand.
