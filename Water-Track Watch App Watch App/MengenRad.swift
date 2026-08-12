@@ -34,6 +34,23 @@ struct MengenRad: View {
 
     @FocusState private var amRad: Bool
 
+    /// Der Wert, auf dem das Ziehen mit dem Finger begonnen hat.
+    ///
+    /// Gerechnet wird vom Startwert aus, nicht Stück für Stück: Sonst summieren
+    /// sich die Rundungen jeder einzelnen Meldung auf, und am Ende steht eine
+    /// andere Menge da, als der Finger zurückgelegt hat.
+    @State private var zugStart: Double?
+
+    /// Zählt jede Raste, die der Finger erzeugt – nur dafür da, die kurze
+    /// Rückmeldung auszulösen. Die Krone bringt ihre eigene mit; auf sie
+    /// zusätzlich zu reagieren, gäbe ein doppeltes Klopfen.
+    @State private var fingerRaste = 0
+
+    /// So weit muss der Finger für eine Raste. Knapp genug, dass eine kleine
+    /// Bewegung schon etwas tut, und weit genug, dass man beim Zielen nicht
+    /// über den Wert hinausrutscht.
+    private static let punkteProRaste: CGFloat = 8
+
     private var menge: Int { Kronenwahl.naechster(zu: Int(wert.rounded())) }
 
     private var untererNachbar: Int? {
@@ -49,6 +66,32 @@ struct MengenRad: View {
     var body: some View {
         VStack(spacing: 4) {
             rad
+                // Mit dem Finger genauso wie mit der Krone. Bewusst nur auf
+                // dem Rad und nicht auf der ganzen Seite: Sonst schluckt es
+                // die Wischgeste, mit der man das Blatt zumacht.
+                //
+                // Nach oben ziehen macht mehr – die größeren Mengen stehen
+                // unter der Mitte und kommen so von unten nach, wie in jeder
+                // Liste, die dem Finger folgt.
+                .gesture(
+                    DragGesture(minimumDistance: 2)
+                        .onChanged { zug in
+                            let start = zugStart ?? wert
+                            if zugStart == nil { zugStart = start }
+
+                            let rasten = (-zug.translation.height / Self.punkteProRaste).rounded()
+                            let neu = start + rasten * Double(Kronenwahl.schritt)
+                            let begrenzt = min(
+                                max(neu, Double(Kronenwahl.minimum)),
+                                Double(Kronenwahl.maximum)
+                            )
+                            guard Kronenwahl.naechster(zu: Int(begrenzt.rounded())) != menge else { return }
+                            wert = begrenzt
+                            fingerRaste += 1
+                        }
+                        .onEnded { _ in zugStart = nil }
+                )
+                .sensoryFeedback(.selection, trigger: fingerRaste)
 
             Button {
                 eintragen(menge)

@@ -2,6 +2,15 @@
 
 Nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.2.1] – 2026-08-12
+
+### Geändert
+
+- **Das Mengen-Rad auf der Uhr lässt sich jetzt auch mit dem Finger ziehen**,
+  nicht nur mit der Digital Crown. Nach oben ziehen macht mehr – die größeren
+  Mengen kommen von unten nach, wie in jeder Liste, die dem Finger folgt. An
+  der Krone ändert sich nichts.
+
 ## [1.2.0] – 2026-08-12
 
 ### Neu
