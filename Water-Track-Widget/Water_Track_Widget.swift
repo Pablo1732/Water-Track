@@ -205,7 +205,9 @@ struct Water_Track_WidgetEntryView: View {
                         .foregroundStyle(.orange)
                 }
 
-                Text(entry.geschafft ? "Ziel geschafft" : "Noch \(max(entry.zielML - Int(entry.getrunkenML), 0)) ml")
+                Text(entry.geschafft
+                     ? "Ziel geschafft"
+                     : "Noch \(Einheit.aktuell.text(Double(max(entry.zielML - Int(entry.getrunkenML), 0))))")
                     .font(.subheadline.weight(.medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)

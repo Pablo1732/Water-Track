@@ -12,6 +12,11 @@ import SwiftUI
 struct MengenKnopf: View {
 
     let menge: Int
+
+    /// Nur zum Anschreiben: Auf der Pille steht die nackte Zahl, die Einheit
+    /// bestimmt aber, welche Zahl das ist.
+    let einheit: Einheit
+
     let farbe: Color
     let eintragen: () -> Void
 
@@ -30,7 +35,7 @@ struct MengenKnopf: View {
                     Image(systemName: "checkmark")
                         .font(.caption.weight(.bold))
                 } else {
-                    Text("\(menge)")
+                    Text(einheit.text(Double(menge), mitEinheit: false))
                         .font(.caption.weight(.semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -48,13 +53,13 @@ struct MengenKnopf: View {
             guard !Task.isCancelled else { return }
             bestaetigt = false
         }
-        .accessibilityLabel("\(menge) ml eintragen")
+        .accessibilityLabel("\(einheit.text(Double(menge))) eintragen")
     }
 }
 
 #Preview {
     HStack {
-        MengenKnopf(menge: 200, farbe: .blue) { }
-        MengenKnopf(menge: 330, farbe: .blue) { }
+        MengenKnopf(menge: 200, einheit: .ml, farbe: .blue) { }
+        MengenKnopf(menge: 330, einheit: .ml, farbe: .blue) { }
     }
 }

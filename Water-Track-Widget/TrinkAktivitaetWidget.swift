@@ -40,7 +40,7 @@ struct TrinkAktivitaetWidget: Widget {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(kontext.state.anlass.titel)
                         .font(.headline)
-                    Text("Noch \(kontext.state.fehlendML) ml bis zu deinem Ziel")
+                    Text("Noch \(Einheit.aktuell.text(Double(kontext.state.fehlendML))) bis zu deinem Ziel")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -50,7 +50,7 @@ struct TrinkAktivitaetWidget: Widget {
                 Spacer(minLength: 4)
 
                 Button(intent: TrinkenIntent(mengeML: kontext.state.schnellmenge(0))) {
-                    Text("+\(kontext.state.schnellmenge(0))")
+                    Text("+" + Einheit.aktuell.text(Double(kontext.state.schnellmenge(0)), mitEinheit: false))
                         .font(.caption.weight(.semibold))
                 }
                 .buttonStyle(.borderedProminent)
@@ -64,12 +64,12 @@ struct TrinkAktivitaetWidget: Widget {
 
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label("\(Int(kontext.state.getrunkenML))", systemImage: "drop.fill")
+                    Label(Einheit.aktuell.text(kontext.state.getrunkenML, mitEinheit: false), systemImage: "drop.fill")
                         .font(.title3.bold())
                         .foregroundStyle(.cyan)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text("Ziel \(kontext.state.zielML)")
+                    Text("Ziel " + Einheit.aktuell.text(Double(kontext.state.zielML), mitEinheit: false))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -79,10 +79,10 @@ struct TrinkAktivitaetWidget: Widget {
                             .tint(.cyan)
                         HStack(spacing: 10) {
                             Button(intent: TrinkenIntent(mengeML: kontext.state.schnellmenge(0))) {
-                                Text("+\(kontext.state.schnellmenge(0)) ml")
+                                Text("+" + Einheit.aktuell.text(Double(kontext.state.schnellmenge(0))))
                             }
                             Button(intent: TrinkenIntent(mengeML: kontext.state.schnellmenge(1))) {
-                                Text("+\(kontext.state.schnellmenge(1)) ml")
+                                Text("+" + Einheit.aktuell.text(Double(kontext.state.schnellmenge(1))))
                             }
                         }
                         .font(.caption.weight(.semibold))
@@ -93,7 +93,7 @@ struct TrinkAktivitaetWidget: Widget {
                 Image(systemName: "drop.fill")
                     .foregroundStyle(.cyan)
             } compactTrailing: {
-                Text("\(kontext.state.fehlendML)")
+                Text(Einheit.aktuell.text(Double(kontext.state.fehlendML), mitEinheit: false))
                     .font(.caption2)
             } minimal: {
                 Image(systemName: "drop.fill")

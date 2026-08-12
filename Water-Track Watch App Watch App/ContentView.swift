@@ -21,6 +21,12 @@ struct ContentView: View {
 
     @AppStorage(Schluessel.letzterTyp) private var typRaw = Getraenk.wasser.rawValue
 
+    /// Milliliter oder Unzen – eingestellt am iPhone, hierher übertragen.
+    /// Aus den gemeinsamen Einstellungen, damit das Uhr-Widget dieselbe
+    /// Einheit zeigt.
+    @AppStorage(Schluessel.einheit, store: Datenspeicher.gemeinsameEinstellungen)
+    private var einheitRaw = Einheit.ml.rawValue
+
     /// Wann das Getränk von Hand gewählt wurde – danach laufen die drei
     /// Minuten, nach denen wieder das übliche gilt.
     @AppStorage(Schluessel.typZeit) private var typZeit = 0.0
@@ -68,6 +74,8 @@ struct ContentView: View {
     private var uebliches: Getraenk {
         Statistik.haeufigstesGetraenk(alleEintraege)
     }
+
+    private var einheit: Einheit { Einheit(rawValue: einheitRaw) ?? .ml }
 
     private var plan: Zielplan { Zielplan(zielwerte) }
 
@@ -131,7 +139,7 @@ struct ContentView: View {
         // Beim Zumachen merken, was eingestellt war – auch beim Abbrechen.
         // Genau das holt `startmenge` in den nächsten 45 Sekunden zurück.
         .sheet(isPresented: $zeigeRad, onDismiss: radMerken) {
-            MengenRad(typ: typ, mengeML: $radMenge) { menge in
+            MengenRad(typ: typ, einheit: einheit, mengeML: $radMenge) { menge in
                 zeigeRad = false
                 // Festhalten, was hier eingetragen wurde – daraus ergibt sich
                 // die Vorauswahl beim nächsten Mal.
@@ -277,7 +285,7 @@ struct ContentView: View {
                 .animation(.spring(duration: 0.4), value: heuteML)
 
             VStack(spacing: 1) {
-                Text("\(zeigeFehlend ? fehlend : Int(heuteML))")
+                Text(einheit.text(zeigeFehlend ? Double(fehlend) : heuteML, mitEinheit: false))
                     .font(.system(size: 38, weight: .bold, design: .rounded))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -289,7 +297,7 @@ struct ContentView: View {
                         .font(.caption2)
                         .foregroundStyle(.green)
                 } else {
-                    Text(zeigeFehlend ? "noch zu trinken" : "von \(plan.heute) ml")
+                    Text(zeigeFehlend ? "noch zu trinken" : "von \(einheit.text(Double(plan.heute)))")
                         .font(.caption2)
                         .foregroundStyle(zeigeFehlend ? .cyan : .secondary)
                         // Ohne das bricht "von 2.000 ml" auf kleinen Uhren um.
@@ -318,8 +326,8 @@ struct ContentView: View {
         }
         .accessibilityElement()
         .accessibilityLabel(fehlend == 0
-            ? "Ziel geschafft, \(Int(heuteML)) von \(plan.heute) ml"
-            : "\(Int(heuteML)) von \(plan.heute) ml, noch \(fehlend) ml")
+            ? "Ziel geschafft, \(einheit.text(heuteML)) von \(einheit.text(Double(plan.heute)))"
+            : "\(einheit.text(heuteML)) von \(einheit.text(Double(plan.heute))), noch \(einheit.text(Double(fehlend)))")
     }
 
     // MARK: - Seite 2: eintragen
@@ -357,7 +365,7 @@ struct ContentView: View {
                     spacing: 4
                 ) {
                     ForEach(mengen, id: \.self) { menge in
-                        MengenKnopf(menge: menge, farbe: typ.farbe) {
+                        MengenKnopf(menge: menge, einheit: einheit, farbe: typ.farbe) {
                             hinzufuegen(menge)
                         }
                     }
@@ -425,7 +433,7 @@ struct ContentView: View {
                                 .font(.caption)
 
                             VStack(alignment: .leading, spacing: 0) {
-                                Text("\(eintrag.mengeML) ml")
+                                Text(einheit.text(Double(eintrag.mengeML)))
                                     .font(.footnote.weight(.medium))
                                 Text(eintrag.zeitpunkt, format: .dateTime.hour().minute())
                                     .font(.caption2)

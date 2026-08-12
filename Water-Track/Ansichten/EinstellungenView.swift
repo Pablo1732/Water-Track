@@ -134,7 +134,7 @@ struct ZielEinstellungen: View {
     @Environment(\.modelContext) private var context
     @Query private var zielwerte: [Zielwert]
 
-    @AppStorage(Schluessel.einheit) private var einheitRaw = Einheit.ml.rawValue
+    @AppStorage(Schluessel.einheit, store: Datenspeicher.gemeinsameEinstellungen) private var einheitRaw = Einheit.ml.rawValue
     @State private var entwurfZiel = Zielplan.standard
 
     private var einheit: Einheit { Einheit(rawValue: einheitRaw) ?? .ml }
@@ -195,7 +195,7 @@ struct ZielEinstellungen: View {
 
 struct MengenEinstellungen: View {
 
-    @AppStorage(Schluessel.einheit)       private var einheitRaw = Einheit.ml.rawValue
+    @AppStorage(Schluessel.einheit, store: Datenspeicher.gemeinsameEinstellungen)       private var einheitRaw = Einheit.ml.rawValue
     @AppStorage(Schluessel.presets)       private var presetsRaw = "200,330,500,750"
     @AppStorage(Schluessel.vorschlaegeAn) private var vorschlaegeAn = true
 
@@ -717,7 +717,7 @@ struct ZielVerlaufView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Zielwert.abDatum, order: .reverse) private var zielwerte: [Zielwert]
 
-    @AppStorage(Schluessel.einheit) private var einheitRaw = Einheit.ml.rawValue
+    @AppStorage(Schluessel.einheit, store: Datenspeicher.gemeinsameEinstellungen) private var einheitRaw = Einheit.ml.rawValue
     private var einheit: Einheit { Einheit(rawValue: einheitRaw) ?? .ml }
 
     var body: some View {

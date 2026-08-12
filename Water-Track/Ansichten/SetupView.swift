@@ -12,7 +12,7 @@ struct SetupView: View {
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage(Schluessel.setupErledigt) private var setupErledigt = false
-    @AppStorage(Schluessel.einheit)       private var einheitRaw = Einheit.ml.rawValue
+    @AppStorage(Schluessel.einheit, store: Datenspeicher.gemeinsameEinstellungen)       private var einheitRaw = Einheit.ml.rawValue
 
     @State private var gewicht = 70.0
     @State private var aktivitaet = Zielrechner.Aktivitaet.wenig

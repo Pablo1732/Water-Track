@@ -204,6 +204,17 @@ enum Einheit: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Die eingestellte Einheit.
+    ///
+    /// Liegt in den **gemeinsamen** Einstellungen, nicht in den App-eigenen:
+    /// Widgets, Sperrbildschirm-Hinweis und die Uhr laufen jeweils als eigenes
+    /// Programm und sehen nur diese. Stand sie woanders, zeigte die App Unzen
+    /// und alles drumherum weiter Milliliter.
+    static var aktuell: Einheit {
+        Einheit(rawValue: Datenspeicher.gemeinsameEinstellungen
+            .string(forKey: Schluessel.einheit) ?? "") ?? .ml
+    }
+
     /// Wie viele ml eine Einheit hat (für die Umrechnung).
     static let mlProOz = 29.5735
 

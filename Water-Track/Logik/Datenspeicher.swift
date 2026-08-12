@@ -125,6 +125,22 @@ enum Datenspeicher {
         UserDefaults(suiteName: appGruppe) ?? .standard
     }
 
+    /// Holt die Anzeige-Einheit aus den App-eigenen in die gemeinsamen
+    /// Einstellungen.
+    ///
+    /// Sie lag früher dort, wo nur die App selbst hinsieht. Widgets, der
+    /// Sperrbildschirm-Hinweis und die Uhr laufen aber als eigene Programme –
+    /// die sahen die Umstellung auf Unzen nie. Ohne dieses Übernehmen stünde
+    /// bei allen, die schon Unzen eingestellt hatten, plötzlich wieder ml.
+    ///
+    /// Läuft einmal und findet danach nichts mehr.
+    static func einheitUebernehmen() {
+        let gemeinsam = gemeinsameEinstellungen
+        guard gemeinsam.string(forKey: Schluessel.einheit) == nil,
+              let alt = UserDefaults.standard.string(forKey: Schluessel.einheit) else { return }
+        gemeinsam.set(alt, forKey: Schluessel.einheit)
+    }
+
     private static let uhrLiefertSchluessel = "uhrLiefertDaten"
 
     /// Ob über den Abgleich jemals Einträge hereingekommen sind.

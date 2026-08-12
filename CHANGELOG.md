@@ -2,6 +2,25 @@
 
 Nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.1.4] – 2026-08-12
+
+Vierte Durchsicht, diesmal in den Projekt-Einstellungen und den Ecken, die
+bisher nur überflogen waren.
+
+### Behoben
+
+- **Die App ließ sich nur auf dem allerneuesten iOS installieren** (26.5). Ohne
+  technischen Grund – sie läuft auch auf 26.0. Wer noch ein Update offen hatte,
+  hätte sie gar nicht erst laden können.
+- **Der Abend-Hinweis auf dem Sperrbildschirm rührte sich nicht**, wenn man
+  seinen eigenen Knopf drückte: Die Zahl blieb stehen, man tippt nochmal – und
+  hat zwei Einträge für ein Glas. Er zieht jetzt nach und verschwindet, sobald
+  das Ziel steht.
+- **Unzen galten nur auf dem iPhone-Bildschirm.** Uhr, beide Widgets und der
+  Abend-Hinweis zeigten weiter Milliliter, weil die Einstellung an einem Ort
+  lag, den nur die App selbst sieht. Sie wird jetzt überallhin übertragen –
+  eine bereits gewählte Einheit wird beim ersten Start übernommen.
+
 ## [1.1.3] – 2026-08-12
 
 Dritte Durchsicht, Datei für Datei.

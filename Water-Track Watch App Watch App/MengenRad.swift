@@ -19,6 +19,9 @@ struct MengenRad: View {
 
     let typ: Getraenk
 
+    /// Milliliter oder Unzen – kommt von der Ansicht, die das Rad aufmacht.
+    let einheit: Einheit
+
     /// Der eingestellte Wert wandert nach draußen, damit die Uhr-App sich
     /// merken kann, wo du zuletzt standest – auch wenn du nichts einträgst.
     @Binding var mengeML: Int
@@ -91,7 +94,7 @@ struct MengenRad: View {
         VStack(spacing: 1) {
             nachbar(untererNachbar)
 
-            Text("\(menge) ml")
+            Text(einheit.text(Double(menge)))
                 .font(.title3.weight(.bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -109,7 +112,7 @@ struct MengenRad: View {
     }
 
     private func nachbar(_ wert: Int?) -> some View {
-        Text(wert.map { "\($0) ml" } ?? " ")
+        Text(wert.map { einheit.text(Double($0)) } ?? " ")
             .font(.caption2)
             .foregroundStyle(.secondary)
             .lineLimit(1)
@@ -119,5 +122,5 @@ struct MengenRad: View {
 }
 
 #Preview {
-    MengenRad(typ: .wasser, mengeML: .constant(250)) { _ in }
+    MengenRad(typ: .wasser, einheit: .ml, mengeML: .constant(250)) { _ in }
 }

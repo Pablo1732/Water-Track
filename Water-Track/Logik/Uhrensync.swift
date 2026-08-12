@@ -61,6 +61,10 @@ final class Uhrensync: NSObject {
         /// Wann zuletzt "Alle Daten löschen" gedrückt wurde. Schickt nur das
         /// iPhone – siehe `zuruecksetzenMerken`.
         static let zuruecksetzen = "zuruecksetzen"
+        /// Milliliter oder Unzen. Eingestellt wird das am iPhone; ohne diese
+        /// Zeile zeigte die Uhr weiter Milliliter, während am Telefon Unzen
+        /// stehen.
+        static let einheit    = "einheit"
         /// Die fertig gerechnete Serie. Schickt nur das iPhone.
         static let serie      = "serie"
         static let serieTage  = "serieTage"
@@ -269,6 +273,11 @@ final class Uhrensync: NSObject {
         let heuteBeginn = Calendar.current.startOfDay(for: Date())
         let heuteGeschafft = (summen[heuteBeginn] ?? 0) >= Double(plan.ziel(am: heuteBeginn))
 
+        // Die Anzeige-Einheit. Sie liegt am Telefon in den App-eigenen
+        // Einstellungen, die die Uhr nicht sieht.
+        paket[Feld.einheit] = UserDefaults.standard.string(forKey: Schluessel.einheit)
+            ?? Einheit.ml.rawValue
+
         // Reist ab jetzt in jedem Stand mit, damit die Uhr es auch dann
         // erfährt, wenn sie beim Löschen aus war.
         if let stempel = Datenspeicher.gemeinsameEinstellungen
@@ -334,6 +343,8 @@ final class Uhrensync: NSObject {
         if let gemeldet = paket[Feld.serie] as? [String: Any] {
             teile.append("s:\(gemeldet[Feld.serieTage] ?? "")/\(gemeldet[Feld.serieSchutz] ?? "")/\(gemeldet[Feld.serieBisTag] ?? "")")
         }
+        teile.append("h:\(paket[Feld.einheit] ?? "")")
+        teile.append("r:\(paket[Feld.zuruecksetzen] ?? "")")
         return teile.joined(separator: "|")
     }
 
@@ -572,6 +583,13 @@ final class Uhrensync: NSObject {
         }
 
         #if os(watchOS)
+        // 3b. Die Anzeige-Einheit. Landet in den gemeinsamen Einstellungen,
+        //     damit auch das Uhr-Widget sie sieht.
+        if let einheit = paket[Feld.einheit] as? String,
+           Einheit(rawValue: einheit) != nil {
+            Datenspeicher.gemeinsameEinstellungen.set(einheit, forKey: Schluessel.einheit)
+        }
+
         // 4. Hat das iPhone alles gelöscht? Dann hier ebenfalls – aber nur,
         //    was es vor dem Löschen schon gab.
         if let stempel = paket[Feld.zuruecksetzen] as? Double {

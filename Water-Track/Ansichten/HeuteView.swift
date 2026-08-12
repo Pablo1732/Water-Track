@@ -20,7 +20,7 @@ struct HeuteView: View {
     /// Welcher Tab offen ist – damit die Serien-Anzeige zur Statistik springen kann.
     @Binding var bereich: Bereich
 
-    @AppStorage(Schluessel.einheit)        private var einheitRaw = Einheit.ml.rawValue
+    @AppStorage(Schluessel.einheit, store: Datenspeicher.gemeinsameEinstellungen)        private var einheitRaw = Einheit.ml.rawValue
     @AppStorage(Schluessel.letzterTyp)     private var typRaw = Getraenk.wasser.rawValue
     @AppStorage(Schluessel.presets)        private var presetsRaw = "200,330,500,750"
     @AppStorage(Schluessel.vorschlaegeAn)  private var vorschlaegeAn = true

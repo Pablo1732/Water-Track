@@ -27,9 +27,20 @@ struct UhrStand: TimelineEntry {
     var geschafft: Bool { getrunkenML >= Double(zielML) }
     var fehlend: Int { max(zielML - Int(getrunkenML), 0) }
 
-    /// Der Stand in Litern, eine Nachkommastelle: "1,4".
+    /// Welche Einheit gilt. Steht in den gemeinsamen Einstellungen, weil das
+    /// Widget die des iPhones nicht sieht – dorthin legt die Uhr-App sie beim
+    /// Abgleich ab.
+    static var einheit: Einheit {
+        Einheit(rawValue: Datenspeicher.gemeinsameEinstellungen
+            .string(forKey: Schluessel.einheit) ?? "") ?? .ml
+    }
+
+    /// Die große Zahl in der Mitte: in Litern, eine Nachkommastelle ("1,4").
+    /// In Unzen bleibt es bei der ganzen Zahl – "47,3" wäre dort zu lang.
     var liter: String {
-        (getrunkenML / 1000).formatted(.number.precision(.fractionLength(1)))
+        UhrStand.einheit == .oz
+            ? UhrStand.einheit.text(getrunkenML, mitEinheit: false)
+            : (getrunkenML / 1000).formatted(.number.precision(.fractionLength(1)))
     }
 
     /// Menge als Text, der auch auf die kleine Uhr passt.
@@ -38,6 +49,7 @@ struct UhrStand: TimelineEntry {
     /// "1.400 ml" und ist genauso schnell erfasst. Darunter bleibt es bei
     /// Millilitern – "0,4 l" liest sich umständlicher als "400 ml".
     static func text(_ ml: Int) -> String {
+        guard einheit == .ml else { return einheit.text(Double(ml)) }
         guard ml >= 1000 else { return "\(ml) ml" }
         let liter = (Double(ml) / 1000).formatted(.number.precision(.fractionLength(1)))
         return "\(liter) l"

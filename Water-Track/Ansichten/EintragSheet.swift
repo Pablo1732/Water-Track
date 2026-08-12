@@ -7,7 +7,7 @@ import SwiftUI
 struct EintragSheet: View {
 
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(Schluessel.einheit) private var einheitRaw = Einheit.ml.rawValue
+    @AppStorage(Schluessel.einheit, store: Datenspeicher.gemeinsameEinstellungen) private var einheitRaw = Einheit.ml.rawValue
 
     let titel: String
     /// Zeigt zusätzlich Getränke-Auswahl und Datum/Uhrzeit.

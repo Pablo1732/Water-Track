@@ -18,7 +18,13 @@ struct Water_TrackApp: App {
             ContentView()
                 // Den Abgleich mit der Uhr anmelden. Muss beim Start
                 // passieren, sonst verfällt, was in der Warteschlange liegt.
-                .task { Uhrensync.shared.starten() }
+                .task {
+                    // Muss vor der ersten Anzeige laufen: holt eine früher
+                    // gewählte Einheit dorthin, wo auch Widgets und Uhr sie
+                    // sehen.
+                    Datenspeicher.einheitUebernehmen()
+                    Uhrensync.shared.starten()
+                }
         }
         // Bei jedem Aufwachen abgleichen – hier und nicht in einer einzelnen
         // Ansicht, damit es auch greift, wenn gerade Statistik oder Erfolge

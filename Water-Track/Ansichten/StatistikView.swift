@@ -8,7 +8,7 @@ struct StatistikView: View {
     @Query(sort: \Eintrag.zeitpunkt, order: .reverse) private var alleEintraege: [Eintrag]
     @Query private var zielwerte: [Zielwert]
 
-    @AppStorage(Schluessel.einheit) private var einheitRaw = Einheit.ml.rawValue
+    @AppStorage(Schluessel.einheit, store: Datenspeicher.gemeinsameEinstellungen) private var einheitRaw = Einheit.ml.rawValue
 
     /// Welcher Zeitraum wird gerade angezeigt.
     @State private var zeitraum = 7
